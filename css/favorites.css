@@ -1,0 +1,103 @@
+/* ==========================
+   SISTEMA DE FAVORITOS
+========================== */
+
+.favorite-button {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 25px;
+    line-height: 1;
+    border-radius: 8px;
+    transition:
+        background 0.2s,
+        color 0.2s;
+}
+
+.favorite-button:hover {
+    background: var(--favorite-surface);
+    color: var(--favorite-text);
+}
+
+.favorite-button.is-favorite {
+    color: var(--favorite-text);
+}
+
+.favorite-button.is-favorite:hover {
+    background: var(--favorite-surface);
+    color: var(--favorite-text);
+}
+
+.favorite-button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* ACCIONES DEL LISTADO */
+
+.document-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+/* ACCIONES DE LA VISTA PREVIA */
+
+.preview-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.preview-header-actions .favorite-button {
+    width: 32px;
+    height: 32px;
+    background: var(--sidebar-surface);
+}
+
+.preview-header-actions .favorite-button.is-favorite {
+    background: var(--favorite-surface);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+    .document-controls {
+        gap: 2px;
+        align-self: flex-start;
+    }
+
+    .favorite-button {
+        width: 40px;
+        height: 40px;
+        font-size: 23px;
+    }
+
+    .preview-header-actions {
+        gap: 5px;
+    }
+}
+
+@media (max-width: 420px) {
+    .document-item {
+        gap: 7px;
+    }
+
+    .document-main {
+        gap: 8px;
+    }
+
+    .document-controls {
+        gap: 0;
+    }
+
+    .preview-header {
+        gap: 8px;
+    }
+}

@@ -1,0 +1,261 @@
+/* ==========================
+   BIENVENIDA
+========================== */
+
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.welcome-section h1 {
+    font-size: 32px;
+    line-height: 1.25;
+    letter-spacing: -1.2px;
+    margin-top: 8px;
+}
+
+.welcome-section p {
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+.primary-button {
+    background: var(--button-primary);
+    color: var(--button-on-color);
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition:
+        background 0.18s,
+        border-color 0.18s,
+        color 0.18s;
+    white-space: nowrap;
+}
+
+.primary-button:hover {
+    background: var(--button-primary-hover);
+}
+
+.primary-button span {
+    font-size: 19px;
+}
+
+/* ==========================
+   BUSCADOR
+========================== */
+
+.search-section {
+    margin-bottom: 28px;
+}
+
+.search-box {
+    height: 54px;
+    background: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    padding: 0 17px;
+    gap: 13px;
+    transition:
+        background 0.18s,
+        border-color 0.18s,
+        color 0.18s;
+}
+
+.search-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--active-surface);
+}
+
+.search-icon {
+    font-size: 24px;
+    color: var(--text-secondary);
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+    min-width: 0;
+}
+
+.search-box input::placeholder {
+    color: var(--text-secondary);
+}
+
+.search-shortcut {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* ==========================
+   ESTADÍSTICAS
+========================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.stat-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 18px;
+}
+
+.blue-bg {
+    background: var(--active-surface);
+    color: var(--active-text);
+}
+
+.purple-bg {
+    background: var(--active-surface);
+    color: var(--active-text);
+}
+
+.orange-bg {
+    background: var(--active-surface);
+    color: var(--active-text);
+}
+
+.stat-card > strong {
+    display: block;
+    font-size: 32px;
+    margin-top: 10px;
+    letter-spacing: -0.8px;
+}
+
+.stat-card > p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+/* ==========================
+   DOCUMENTOS
+========================== */
+
+.documents-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.section-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-title-row h2 {
+    font-size: 20px;
+    letter-spacing: -0.3px;
+}
+
+.section-title-row p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.view-all {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.empty-state {
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: var(--active-surface);
+    color: var(--active-text);
+    display: grid;
+    place-items: center;
+    font-size: 29px;
+    margin-bottom: 17px;
+}
+
+.empty-state h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    max-width: 340px;
+    line-height: 1.6;
+}
+
+.secondary-button {
+    margin-top: 18px;
+    padding: 10px 15px;
+    min-height: 44px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+        background 0.18s,
+        border-color 0.18s,
+        color 0.18s;
+}
+
+.secondary-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}

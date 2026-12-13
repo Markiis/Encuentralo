@@ -1,0 +1,255 @@
+/* ==========================
+   LISTADO DE DOCUMENTOS
+========================== */
+
+[hidden] {
+    display: none !important;
+}
+
+.documents-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 24px;
+}
+
+.document-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.document-item:last-child {
+    border-bottom: none;
+}
+
+.document-icon {
+    width: 44px;
+    height: 48px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.document-icon.pdf {
+    background: var(--pdf-surface);
+    color: var(--danger-text);
+}
+
+.document-icon.image {
+    background: var(--active-surface);
+    color: var(--active-text);
+}
+
+/* Identidad visual por familia de archivo. */
+.document-icon.word {
+    background: #e0edff;
+    color: #1e40af;
+}
+
+:root[data-theme="dark"] .document-icon.word {
+    background: #233653;
+    color: #bfdbfe;
+}
+
+.document-icon.sheet {
+    background: #dcfce7;
+    color: #166534;
+}
+
+:root[data-theme="dark"] .document-icon.sheet {
+    background: #203b2c;
+    color: #bbf7d0;
+}
+
+.document-icon.slides {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+:root[data-theme="dark"] .document-icon.slides {
+    background: #432d21;
+    color: #fed7aa;
+}
+
+.document-icon.text {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+:root[data-theme="dark"] .document-icon.text {
+    background: #30343d;
+    color: #e5e7eb;
+}
+
+.document-icon.data {
+    background: #ccfbf1;
+    color: #115e59;
+}
+
+:root[data-theme="dark"] .document-icon.data {
+    background: #173c3b;
+    color: #99f6e4;
+}
+
+.document-icon.archive {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+:root[data-theme="dark"] .document-icon.archive {
+    background: #40351d;
+    color: #fde68a;
+}
+
+.document-icon.audio {
+    background: #fce7f3;
+    color: #9d174d;
+}
+
+:root[data-theme="dark"] .document-icon.audio {
+    background: #42263a;
+    color: #fbcfe8;
+}
+
+.document-icon.video {
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+:root[data-theme="dark"] .document-icon.video {
+    background: #34274d;
+    color: #ddd6fe;
+}
+
+.document-icon.mail {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+:root[data-theme="dark"] .document-icon.mail {
+    background: #243747;
+    color: #bae6fd;
+}
+
+.document-icon.other {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+:root[data-theme="dark"] .document-icon.other {
+    background: #30343d;
+    color: #e5e7eb;
+}
+
+.document-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.document-name {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.document-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.document-category {
+    background: var(--active-surface);
+    color: var(--active-text);
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-weight: 500;
+}
+
+.document-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.document-tag {
+    background: var(--sidebar-surface);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.document-date {
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.documents-error {
+    margin-top: 20px;
+    color: var(--danger-text);
+    font-size: 13px;
+}
+
+/* LISTADO RESPONSIVE */
+
+@media (max-width: 750px) {
+    .document-item {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 4px;
+    }
+
+    .document-icon {
+        width: 40px;
+        height: 48px;
+    }
+
+    .document-info {
+        flex: 1;
+    }
+
+    .document-name {
+        font-size: 14px;
+    }
+
+    .document-date {
+        width: auto;
+        padding-left: 0;
+        font-size: 12px;
+    }
+
+    .document-meta {
+        font-size: 12px;
+    }
+}
+
+/* ==========================
+   DOCUMENTOS INTERACTIVOS
+========================== */
+
+.document-item:hover {
+    background: var(--background);
+}
+
+.document-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}

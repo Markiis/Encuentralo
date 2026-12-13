@@ -1,0 +1,179 @@
+/* ==========================
+   FORMULARIO DE DOCUMENTOS
+========================== */
+
+.document-dialog {
+    width: 90%;
+    max-width: 560px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--dialog-shadow);
+    overflow-y: auto;
+}
+
+.document-dialog::backdrop {
+    background: var(--dialog-overlay);
+    backdrop-filter: blur(3px);
+}
+
+.dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.dialog-header h2 {
+    font-size: 20px;
+}
+
+.dialog-header p {
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.close-dialog {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--hover-surface);
+    color: var(--text-secondary);
+    font-size: 23px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    min-height: 44px;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--active-surface);
+}
+
+.form-group textarea {
+    resize: vertical;
+    font-family: inherit;
+}
+
+.form-group small {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.cancel-button {
+    padding: 12px 17px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.dialog-actions .primary-button {
+    justify-content: center;
+}
+
+.form-message {
+    margin-top: 15px;
+    font-size: 14px;
+    color: var(--active-text);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 500px) {
+    .document-dialog {
+        width: calc(100% - 24px);
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .dialog-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+.close-dialog:hover,
+.cancel-button:hover {
+    background: var(--hover-surface);
+    color: var(--text);
+}
+
+.form-group input[type="file"] {
+    padding: 14px;
+    border-style: dashed;
+    background: var(--background);
+    cursor: pointer;
+}
+
+.form-group input::file-selector-button {
+    margin-right: 10px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--active-surface);
+    color: var(--active-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-secondary);
+}
+
+@media (max-width: 500px) {
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
+    }
+}

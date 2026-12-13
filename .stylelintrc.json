@@ -1,0 +1,9 @@
+{
+    "rules": {
+        "block-no-empty": true,
+        "color-no-invalid-hex": true,
+        "declaration-block-no-duplicate-properties": [true, { "severity": "warning", "ignore": ["consecutive-duplicates-with-different-values"] }],
+        "no-duplicate-selectors": [true, { "severity": "warning" }],
+        "property-no-unknown": true
+    }
+}

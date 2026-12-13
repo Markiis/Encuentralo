@@ -1,0 +1,45 @@
+/* Gestión de categorías */
+.category-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.category-row .nav-item {
+    flex: 1;
+    min-width: 0;
+}
+.category-edit {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 20px;
+}
+.category-edit:hover,
+.category-edit:focus-visible {
+    background: var(--active-surface);
+    color: var(--primary);
+}
+#category-color {
+    width: 64px;
+    height: 44px;
+    padding: 4px;
+    cursor: pointer;
+}
+#category-delete-warning {
+    background: var(--favorite-surface);
+    color: var(--favorite-text);
+    font-size: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+#category-dialog .dialog-actions {
+    flex-wrap: wrap;
+}
+#category-dialog button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}

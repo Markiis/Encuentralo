@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; media-src blob:; worker-src 'self' blob:; connect-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+        />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Organiza, busca y consulta tus documentos personales con Encuéntralo, una aplicación privada que funciona sin conexión."
+        />
+        <meta name="theme-color" content="#5046e4" />
+        <link rel="manifest" href="manifest.json" />
+        <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+
+        <title>Encuéntralo - Tus documentos organizados</title>
+        <link rel="icon" type="image/svg+xml" href="assets/icons/brand.svg" />
+
+        <link rel="stylesheet" href="css/styles.css" />
+    </head>
+
+    <body>
+        <a class="skip-link" href="#main-scroll">Saltar al contenido principal</a>
+        <div class="app-container">
+            <!-- ===== Barra lateral ===== -->
+            <aside class="sidebar" id="sidebar">
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <img src="assets/icons/brand.svg" alt="" width="34" height="34" />
+                    </div>
+                    <span>Encuéntralo</span>
+                </div>
+
+                <div class="sidebar-section">
+                    <span class="section-label">MENÚ PRINCIPAL</span>
+
+                    <nav class="navigation" aria-label="Menú principal">
+                        <a href="#" class="nav-item active" data-view="home" aria-current="page">
+                            <span class="nav-icon" aria-hidden="true"
+                                ><svg
+                                    class="ui-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7" /></svg
+                            ></span>
+                            <span>Inicio</span>
+                        </a>
+
+                        <a href="#" class="nav-item" data-view="all">
+                            <span class="nav-icon" aria-hidden="true"
+                                ><svg
+                                    class="ui-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path
+                                        d="M7 3h10l4 4v14H7z M17 3v5h4 M3 7v14 M10 12h8 M10 16h8"
+                                    /></svg
+                            ></span>
+                            <span>Todos los documentos</span>
+                        </a>
+
+                        <a href="#" class="nav-item" data-view="favorites">
+                            <span class="nav-icon" aria-hidden="true"
+                                ><svg
+                                    class="ui-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path
+                                        d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"
+                                    /></svg
+                            ></span>
+                            <span>Favoritos</span>
+                        </a>
+
+                        <a href="#" class="nav-item" data-view="recent">
+                            <span class="nav-icon" aria-hidden="true"
+                                ><svg
+                                    class="ui-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path
+                                        d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2"
+                                    /></svg
+                            ></span>
+                            <span>Recientes</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="sidebar-section categories-section">
+                    <div class="section-heading">
+                        <span class="section-label">CATEGORÍAS</span>
+                        <button
+                            class="add-category"
+                            id="add-category-button"
+                            type="button"
+                            aria-label="Añadir categoría"
+                            title="Añadir categoría"
+                        >
+                            <svg
+                                class="ui-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <path d="M12 5v14 M5 12h14" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <nav
+                        class="navigation"
+                        id="categories-navigation"
+                        aria-label="Categorías"
+                    ></nav>
+                </div>
+
+                <div class="sidebar-bottom">
+                    <div class="storage-card">
+                        <div class="storage-icon" aria-hidden="true">
+                            <svg
+                                class="ui-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <path d="M4 5h16v14H4z M4 14h16 M7 17h1 M11 17h1" />
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Almacenamiento local</strong>
+                            <p>Tus documentos permanecen en este dispositivo.</p>
+                        </div>
+                    </div>
+
+                    <a href="#" class="nav-item settings-link" data-view="settings">
+                        <span class="nav-icon" aria-hidden="true"
+                            ><svg
+                                class="ui-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <path
+                                    d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1 M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4"
+                                /></svg
+                        ></span>
+                        <span>Configuración</span>
+                    </a>
+                </div>
+            </aside>
+            <button
+                type="button"
+                class="sidebar-overlay"
+                id="sidebar-overlay"
+                aria-label="Cerrar menú"
+                tabindex="-1"
+            ></button>
+            <!-- ===== Contenido principal ===== -->
+            <main class="main-content">
+                <header class="topbar">
+                    <div class="mobile-header">
+                        <div class="brand">
+                            <div class="brand-icon" aria-hidden="true">
+                                <img src="assets/icons/brand.svg" alt="" width="34" height="34" />
+                            </div>
+                            <span>Encuéntralo</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="menu-toggle"
+                            id="menu-toggle"
+                            aria-label="Abrir menú"
+                            aria-expanded="false"
+                            aria-controls="sidebar"
+                        >
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </button>
+                    </div>
+                    <div class="breadcrumb">
+                        <span>Inicio</span>
+                        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                        <strong id="breadcrumb-current">Panel principal</strong>
+                    </div>
+
+                    <div class="topbar-actions">
+                        <span class="privacy-indicator">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            Almacenamiento privado
+                        </span>
+
+                        <div class="user-avatar">U</div>
+                    </div>
+                </header>
+
+                <div
+                    class="main-scroll"
+                    id="main-scroll"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Contenido de la sección"
+                >
+                    <div class="dashboard" id="documents-dashboard">
+                        <!-- CABECERA DE LA SECCIÓN -->
+
+                        <p id="backup-reminder" class="settings-reminder" hidden></p>
+                        <section class="welcome-section">
+                            <div>
+                                <span class="eyebrow" id="page-eyebrow"> TU ESPACIO PERSONAL </span>
+
+                                <h1 id="page-title">
+                                    Todos tus documentos,<br />en un solo lugar.
+                                </h1>
+
+                                <p id="page-description">
+                                    Organiza, guarda y encuentra fácilmente todo lo que necesitas.
+                                </p>
+                            </div>
+
+                            <button type="button" class="primary-button" id="add-document-button">
+                                <span aria-hidden="true"
+                                    ><svg
+                                        class="ui-icon"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                        focusable="false"
+                                    >
+                                        <path d="M12 5v14 M5 12h14" /></svg
+                                ></span>
+                                Añadir documento
+                            </button>
+                        </section>
+
+                        <!-- BUSCADOR -->
+                        <section class="search-section" aria-label="Búsqueda y filtros">
+                            <div class="search-toolbar">
+                                <div class="search-box">
+                                    <span class="search-icon" aria-hidden="true"
+                                        ><svg
+                                            class="ui-icon"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <path
+                                                d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6"
+                                            /></svg></span
+                                    ><input
+                                        id="search-input"
+                                        type="search"
+                                        placeholder="Busca por nombre, etiqueta o formato..."
+                                        aria-label="Buscar documentos"
+                                    /><button
+                                        type="button"
+                                        id="search-clear"
+                                        class="search-control"
+                                        hidden
+                                        aria-label="Limpiar búsqueda"
+                                    >
+                                        <svg
+                                            class="ui-icon"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <path d="M6 6l12 12 M18 6 6 18" />
+                                        </svg></button
+                                    ><span class="search-shortcut">Ctrl + K</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="search-control filter-toggle"
+                                    id="filter-toggle"
+                                    aria-expanded="false"
+                                    aria-controls="filter-panel"
+                                >
+                                    Filtros <span id="filter-count" hidden></span>
+                                </button>
+                            </div>
+                            <div id="filter-panel" class="filter-panel" hidden>
+                                <label
+                                    >Categoría<select id="filter-category">
+                                        <option value="">Todas</option>
+                                    </select></label
+                                >
+                                <label
+                                    >Tipo de archivo<select id="filter-type">
+                                        <option value="">Todos</option>
+                                    </select></label
+                                >
+                                <label
+                                    >Extensión<select id="filter-extension">
+                                        <option value="">Todas</option>
+                                    </select></label
+                                >
+                                <label
+                                    >Fecha de incorporación<select id="filter-date">
+                                        <option value="">Todas</option>
+                                        <option value="7">Últimos 7 días</option>
+                                        <option value="30">Últimos 30 días</option>
+                                        <option value="90">Últimos 90 días</option>
+                                    </select></label
+                                >
+                                <label
+                                    >Favoritos<select id="filter-favorite">
+                                        <option value="">Todos</option>
+                                        <option value="yes">Solo favoritos</option>
+                                    </select></label
+                                >
+                                <label
+                                    >Orden<select id="filter-order">
+                                        <option value="new">Más recientes</option>
+                                        <option value="old">Más antiguos</option>
+                                        <option value="az">Nombre A-Z</option>
+                                        <option value="za">Nombre Z-A</option>
+                                        <option value="large">Mayor tamaño</option>
+                                        <option value="small">Menor tamaño</option>
+                                    </select></label
+                                >
+                                <button type="button" class="search-control" id="filter-reset">
+                                    Restablecer filtros
+                                </button>
+                            </div>
+                            <p id="search-scope" class="search-scope" hidden></p>
+                        </section>
+
+                        <!-- ESTADÍSTICAS -->
+                        <section class="stats-grid" id="dashboard-stats">
+                            <article class="stat-card">
+                                <div class="stat-top">
+                                    <span>Total de documentos</span>
+                                    <span class="stat-icon blue-bg" aria-hidden="true"
+                                        ><svg
+                                            class="ui-icon"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <path
+                                                d="M7 3h10l4 4v14H7z M17 3v5h4 M3 7v14 M10 12h8 M10 16h8"
+                                            /></svg
+                                    ></span>
+                                </div>
+                                <strong id="total-documents">0</strong>
+                                <p>Documentos almacenados</p>
+                            </article>
+
+                            <article class="stat-card">
+                                <div class="stat-top">
+                                    <span>Categorías</span>
+                                    <span class="stat-icon purple-bg" aria-hidden="true"
+                                        ><svg
+                                            class="ui-icon"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <path
+                                                d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"
+                                            /></svg
+                                    ></span>
+                                </div>
+                                <strong id="total-categories">5</strong>
+                                <p>Categorías disponibles</p>
+                            </article>
+
+                            <article class="stat-card">
+                                <div class="stat-top">
+                                    <span>Favoritos</span>
+                                    <span class="stat-icon orange-bg" aria-hidden="true"
+                                        ><svg
+                                            class="ui-icon"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <path
+                                                d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"
+                                            /></svg
+                                    ></span>
+                                </div>
+                                <strong id="total-favorites">0</strong>
+                                <p>Documentos destacados</p>
+                            </article>
+                        </section>
+
+                        <!-- DOCUMENTOS RECIENTES -->
+                        <section class="documents-section">
+                            <div class="section-title-row">
+                                <div>
+                                    <h2 id="documents-section-title">Documentos recientes</h2>
+
+                                    <p id="documents-section-description">
+                                        Accede rápidamente a tus últimos documentos.
+                                    </p>
+                                </div>
+
+                                <a href="#" class="view-all" id="view-all-documents">
+                                    Ver todos →
+                                </a>
+                            </div>
+
+                            <p
+                                class="documents-count"
+                                id="visible-documents-count"
+                                aria-live="polite"
+                                hidden
+                            ></p>
+
+                            <!-- ESTADO VACÍO -->
+
+                            <div class="empty-state" id="empty-state">
+                                <div class="empty-icon" aria-hidden="true" id="empty-state-icon">
+                                    <svg
+                                        class="ui-icon"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.7"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                        focusable="false"
+                                    >
+                                        <path
+                                            d="M7 3h10l4 4v14H7z M17 3v5h4 M3 7v14 M10 12h8 M10 16h8"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <h3 id="empty-state-title">Aún no tienes documentos</h3>
+
+                                <p id="empty-state-description">
+                                    Empieza añadiendo tu primera factura, contrato o documento
+                                    importante.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    class="secondary-button"
+                                    id="add-first-document-button"
+                                >
+                                    Añadir mi primer documento
+                                </button>
+                            </div>
+
+                            <!-- LISTADO DE DOCUMENTOS -->
+
+                            <div class="documents-list" id="documents-list" hidden></div>
+
+                            <!-- MENSAJE DE ERROR -->
+
+                            <p class="documents-error" id="documents-error" role="alert" hidden>
+                                No se han podido cargar los documentos.
+                            </p>
+                        </section>
+                    </div>
+
+                    <!-- Configuración -->
+                    <section class="dashboard settings-page" id="settings-page" hidden>
+                        <span class="eyebrow">TU ESPACIO PERSONAL</span>
+                        <h1>Configuración</h1>
+                        <p class="settings-intro">
+                            Personaliza tu experiencia y protege tus documentos.
+                        </p>
+                        <nav class="settings-tabs" aria-label="Apartados de configuración">
+                            <button type="button" data-settings-tab="general">General</button
+                            ><button type="button" data-settings-tab="appearance">Apariencia</button
+                            ><button type="button" data-settings-tab="storage">
+                                Almacenamiento</button
+                            ><button type="button" data-settings-tab="security">Seguridad</button>
+                        </nav>
+                        <div data-settings-panel="general" class="settings-card">
+                            <h2>Perfil y preferencias</h2>
+                            <div class="pwa-controls">
+                                <h3>Aplicación y conexión</h3>
+                                <p id="pwa-status" role="status">
+                                    Comprobando disponibilidad sin conexión…
+                                </p>
+                                <button
+                                    type="button"
+                                    class="secondary-button"
+                                    id="pwa-install"
+                                    hidden
+                                >
+                                    Instalar aplicación
+                                </button>
+                                <button
+                                    type="button"
+                                    class="secondary-button"
+                                    id="pwa-update"
+                                    hidden
+                                >
+                                    Aplicar actualización
+                                </button>
+                                <p>
+                                    En dispositivos compatibles también puedes instalar desde el
+                                    menú del navegador.
+                                </p>
+                            </div>
+                            <label
+                                >Nombre de usuario<input
+                                    id="pref-name"
+                                    maxlength="60"
+                                    placeholder="Usuario" /></label
+                            ><label
+                                >Vista inicial<select id="pref-view">
+                                    <option value="home">Inicio</option>
+                                    <option value="all">Todos los documentos</option>
+                                    <option value="favorites">Favoritos</option>
+                                    <option value="recent">Recientes</option>
+                                </select></label
+                            ><label
+                                >Orden predeterminado<select id="pref-order">
+                                    <option value="new">Más recientes</option>
+                                    <option value="old">Más antiguos</option>
+                                    <option value="az">Nombre A-Z</option>
+                                    <option value="za">Nombre Z-A</option>
+                                    <option value="large">Mayor tamaño</option>
+                                    <option value="small">Menor tamaño</option>
+                                </select></label
+                            ><label
+                                >Recordatorio de copia<select id="pref-reminder">
+                                    <option value="0">Desactivado</option>
+                                    <option value="7">Cada 7 días</option>
+                                    <option value="30">Cada 30 días</option>
+                                    <option value="90">Cada 90 días</option>
+                                </select></label
+                            ><button type="button" class="secondary-button" id="pref-reset">
+                                Restablecer preferencias
+                            </button>
+                            <p id="pref-status" role="status"></p>
+                        </div>
+                        <div data-settings-panel="appearance" class="settings-card" hidden>
+                            <h2>Apariencia</h2>
+                            <label
+                                >Tema<select id="pref-theme">
+                                    <option value="light">Claro</option>
+                                    <option value="dark">Oscuro</option>
+                                    <option value="system">Sistema</option>
+                                </select></label
+                            >
+                        </div>
+                        <div data-settings-panel="storage" class="settings-card" hidden>
+                            <h2>Almacenamiento local</h2>
+                            <strong id="storage-total">Calculando…</strong>
+                            <p id="storage-quota"></p>
+                            <progress
+                                aria-label="Espacio de almacenamiento utilizado"
+                                id="storage-progress"
+                                max="100"
+                                value="0"
+                                hidden
+                            ></progress>
+                            <h3>Por familia de archivos</h3>
+                            <p>
+                                Distribución del tamaño de los archivos guardados, sin incluir otros
+                                datos del navegador.
+                            </p>
+                            <div id="storage-formats"></div>
+                            <h3>Por categoría</h3>
+                            <div id="storage-categories"></div>
+                            <h3>Archivos más pesados</h3>
+                            <div id="storage-largest"></div>
+                            <p id="storage-persist" role="status"></p>
+                            <button type="button" class="secondary-button" id="storage-request">
+                                Solicitar almacenamiento persistente</button
+                            ><button type="button" class="secondary-button" id="storage-refresh">
+                                Actualizar estadísticas
+                            </button>
+                        </div>
+                        <div data-settings-panel="security" class="settings-card" hidden>
+                            <div class="backup-card">
+                                <h3>Exportar copia de seguridad</h3>
+                                <p>
+                                    Descarga todos tus documentos y categorías. Guarda el archivo en
+                                    un lugar seguro. Puedes protegerlo con una contraseña. Incluye
+                                    todos los formatos admitidos. Límite de la copia ZIP: 512 MiB.
+                                </p>
+                                <button type="button" class="primary-button" id="backup-export">
+                                    Descargar copia
+                                </button>
+                                <label for="backup-password"
+                                    >Contraseña para copia cifrada (mínimo 12 caracteres)</label
+                                >
+                                <div class="backup-password-row">
+                                    <input
+                                        id="backup-password"
+                                        type="password"
+                                        autocomplete="new-password"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="secondary-button"
+                                        data-password-toggle="backup-password"
+                                        aria-controls="backup-password"
+                                        aria-pressed="false"
+                                    >
+                                        Mostrar
+                                    </button>
+                                </div>
+                                <label for="backup-password-confirm">Repetir contraseña</label>
+                                <div class="backup-password-row">
+                                    <input
+                                        id="backup-password-confirm"
+                                        type="password"
+                                        autocomplete="new-password"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="secondary-button"
+                                        data-password-toggle="backup-password-confirm"
+                                        aria-controls="backup-password-confirm"
+                                        aria-pressed="false"
+                                    >
+                                        Mostrar
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="primary-button"
+                                    id="backup-encrypted-export"
+                                    disabled
+                                >
+                                    Descargar copia cifrada
+                                </button>
+                                <p>Sin la contraseña no podrás recuperar una copia cifrada.</p>
+                                <p id="backup-export-status" role="status" aria-live="polite"></p>
+                                <p id="backup-last"></p>
+                            </div>
+                            <div class="backup-card">
+                                <h3>Restaurar copia</h3>
+                                <p>
+                                    Selecciona una copia cifrada ECL, ZIP o JSON antigua de
+                                    Encuéntralo. Se validará antes de modificar tus datos.
+                                </p>
+                                <label for="backup-file">Archivo de copia</label
+                                ><input
+                                    type="file"
+                                    id="backup-file"
+                                    accept=".ecl,.zip,.json,application/zip,application/json"
+                                /><label for="backup-import-password"
+                                    >Contraseña (solo para ECL)</label
+                                >
+                                <div class="backup-password-row">
+                                    <input
+                                        id="backup-import-password"
+                                        type="password"
+                                        autocomplete="off"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="secondary-button"
+                                        data-password-toggle="backup-import-password"
+                                        aria-controls="backup-import-password"
+                                        aria-pressed="false"
+                                    >
+                                        Mostrar
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="secondary-button"
+                                    id="backup-validate-encrypted"
+                                    hidden
+                                    disabled
+                                >
+                                    Validar copia cifrada
+                                </button>
+                                <label for="backup-mode">Modo de restauración</label
+                                ><select id="backup-mode">
+                                    <option value="merge">
+                                        Combinar (conservar datos actuales)
+                                    </option>
+                                    <option value="replace">Reemplazar todos los datos</option>
+                                </select>
+                                <p id="backup-summary" role="status"></p>
+                                <button
+                                    type="button"
+                                    class="primary-button"
+                                    id="backup-import"
+                                    disabled
+                                >
+                                    Restaurar copia
+                                </button>
+                                <p id="backup-status" role="status" aria-live="polite"></p>
+                            </div>
+                            <div class="backup-card">
+                                <h3>Privacidad</h3>
+                                <p>
+                                    Los documentos se guardan en este navegador. Borrar sus datos
+                                    puede eliminar todos los archivos. No existe sincronización en
+                                    la nube. Los documentos de IndexedDB no están cifrados por la
+                                    aplicación. La persistencia del navegador no sustituye una copia
+                                    de seguridad.
+                                </p>
+                            </div>
+
+                            <div class="backup-card">
+                                <h3>Eliminar todos los documentos y categorías</h3>
+                                <p>
+                                    Esta acción no se puede deshacer. Exporta una copia antes de
+                                    continuar. Se recuperarán las cinco categorías iniciales.
+                                </p>
+                                <button type="button" class="danger-button" id="settings-delete">
+                                    Eliminar todos los datos documentales
+                                </button>
+                                <p id="settings-delete-status" role="status"></p>
+                            </div>
+                            <p>Encuéntralo · versión 1.0.0</p>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+        <!-- ===== Ventana: añadir y editar documentos ===== -->
+        <dialog
+            class="document-dialog"
+            id="document-dialog"
+            aria-labelledby="document-form-title"
+            aria-describedby="document-form-subtitle"
+        >
+            <div class="dialog-header">
+                <div>
+                    <h2 id="document-form-title">Añadir documento</h2>
+                    <p id="document-form-subtitle">Guarda y organiza un nuevo documento.</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="close-dialog"
+                    id="close-dialog"
+                    aria-label="Cerrar formulario"
+                >
+                    <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M6 6l12 12 M18 6 6 18" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="document-form">
+                <div class="form-group">
+                    <label for="document-file">Archivo</label>
+                    <input
+                        type="file"
+                        id="document-file"
+                        aria-describedby="document-file-help"
+                        accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.doc,.docx,.rtf,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp,.txt,.md,.csv,.json,.xml,.zip,.rar,.7z,.mp3,.wav,.ogg,.m4a,.mp4,.webm,.mov,.eml,.msg"
+                        required
+                    />
+                    <small id="document-file-help">
+                        PDF, imágenes, Office, texto, datos, comprimidos, audio, vídeo y correo.
+                    </small>
+
+                    <div class="current-file" id="current-file" hidden>
+                        <span>Archivo actual</span>
+                        <strong id="current-file-name"></strong>
+                        <small id="current-file-size"></small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="document-name">Nombre del documento</label>
+                    <input
+                        type="text"
+                        id="document-name"
+                        placeholder="Ej. Factura de electricidad"
+                        required
+                        maxlength="100"
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="document-category">Categoría</label>
+                    <select id="document-category" required>
+                        <option value="">Selecciona una categoría</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="document-tags">Etiquetas</label>
+                    <input
+                        type="text"
+                        id="document-tags"
+                        placeholder="Ej. electricidad, hogar, 2026"
+                    />
+                    <small>Separa las etiquetas mediante comas.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="document-description">Descripción</label>
+                    <textarea
+                        id="document-description"
+                        rows="3"
+                        placeholder="Añade información adicional..."
+                        maxlength="500"
+                    ></textarea>
+                </div>
+
+                <div class="dialog-actions">
+                    <button type="button" class="cancel-button" id="cancel-dialog">Cancelar</button>
+
+                    <button type="submit" class="primary-button" id="save-document-button">
+                        Guardar documento
+                    </button>
+                </div>
+
+                <p id="form-message" class="form-message" aria-live="polite"></p>
+            </form>
+        </dialog>
+        <!-- ===== Ventana: vista previa ===== -->
+
+        <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-name">
+            <div class="preview-header">
+                <div class="preview-title">
+                    <div class="document-icon" id="preview-icon"></div>
+
+                    <div class="preview-title-info">
+                        <h2 id="preview-name"></h2>
+                        <p id="preview-subtitle"></p>
+                    </div>
+                </div>
+
+                <div class="preview-header-actions">
+                    <button
+                        type="button"
+                        class="favorite-button"
+                        id="preview-favorite"
+                        aria-label="Favorito"
+                        aria-pressed="false"
+                        title="Añadir a favoritos"
+                    >
+                        <svg
+                            class="ui-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path
+                                d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"
+                            />
+                        </svg>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="close-dialog"
+                        id="close-preview"
+                        aria-label="Cerrar vista previa"
+                    >
+                        <svg
+                            class="ui-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="M6 6l12 12 M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div
+                class="preview-navigation"
+                id="preview-navigation"
+                role="group"
+                aria-label="Navegación entre documentos"
+                hidden
+            >
+                <button
+                    type="button"
+                    class="recent-carousel-arrow"
+                    data-direction="first"
+                    aria-label="Primer documento"
+                    title="Primer documento"
+                >
+                    <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M5 6v12 M15 6l-6 6 6 6" />
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="recent-carousel-arrow"
+                    data-direction="previous"
+                    aria-label="Documento anterior"
+                    title="Documento anterior"
+                >
+                    <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M15 6l-6 6 6 6" />
+                    </svg>
+                </button>
+                <span id="preview-position" aria-live="polite" aria-atomic="true"></span>
+                <button
+                    type="button"
+                    class="recent-carousel-arrow"
+                    data-direction="next"
+                    aria-label="Documento siguiente"
+                    title="Documento siguiente"
+                >
+                    <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M9 6l6 6-6 6" />
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="recent-carousel-arrow"
+                    data-direction="last"
+                    aria-label="Último documento"
+                    title="Último documento"
+                >
+                    <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path d="M19 6v12 M9 6l6 6-6 6" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- VISUALIZADOR -->
+
+            <div class="preview-content" id="preview-content"></div>
+
+            <p class="preview-help">Si no puedes visualizar el archivo, puedes descargarlo.</p>
+
+            <!-- INFORMACIÓN DEL DOCUMENTO -->
+
+            <div class="preview-details">
+                <h3>Información del documento</h3>
+
+                <div class="preview-details-grid">
+                    <div class="preview-detail">
+                        <span>Nombre original</span>
+                        <strong id="preview-filename"></strong>
+                    </div>
+
+                    <div class="preview-detail">
+                        <span>Categoría</span>
+                        <strong id="preview-category"></strong>
+                    </div>
+
+                    <div class="preview-detail">
+                        <span>Tamaño</span>
+                        <strong id="preview-size"></strong>
+                    </div>
+
+                    <div class="preview-detail">
+                        <span>Fecha de incorporación</span>
+                        <strong id="preview-date"></strong>
+                    </div>
+
+                    <div class="preview-detail full-width">
+                        <span>Etiquetas</span>
+                        <div class="document-tags" id="preview-tags"></div>
+                    </div>
+
+                    <div class="preview-detail full-width">
+                        <span>Descripción</span>
+                        <p id="preview-description"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCIONES -->
+
+            <div class="preview-actions">
+                <button type="button" class="cancel-button" id="cancel-preview">Cerrar</button>
+
+                <a class="primary-button" id="download-document" download> Descargar archivo </a>
+            </div>
+        </dialog>
+        <!-- ===== Ventana: eliminar documento ===== -->
+
+        <dialog
+            class="delete-dialog"
+            id="delete-dialog"
+            aria-labelledby="delete-title"
+            aria-describedby="delete-description delete-warning"
+        >
+            <div class="delete-icon" aria-hidden="true">
+                <svg
+                    class="ui-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <path d="M12 3 22 20H2z M12 9v4 M12 17h.01" />
+                </svg>
+            </div>
+
+            <h2 id="delete-title">¿Eliminar documento?</h2>
+
+            <p class="delete-description" id="delete-description">
+                Estás a punto de eliminar permanentemente el siguiente documento:
+            </p>
+
+            <div class="delete-document-info">
+                <strong id="delete-document-name"></strong>
+                <p id="delete-document-meta"></p>
+            </div>
+
+            <p class="delete-warning" id="delete-warning">Esta acción no se puede deshacer.</p>
+
+            <div class="dialog-actions">
+                <button type="button" class="cancel-button" id="cancel-delete">Cancelar</button>
+
+                <button type="button" class="danger-button" id="confirm-delete">
+                    Eliminar documento
+                </button>
+            </div>
+            <p class="form-message" id="delete-message" aria-live="polite"></p>
+        </dialog>
+        <!-- ===== Ventana: gestionar categorías ===== -->
+        <dialog class="document-dialog" id="category-dialog" aria-labelledby="category-title">
+            <div class="dialog-header">
+                <div>
+                    <h2 id="category-title">Nueva categoría</h2>
+                    <p>Personaliza la organización de tus documentos.</p>
+                </div>
+            </div>
+            <form id="category-form">
+                <div class="form-group">
+                    <label for="category-name">Nombre</label
+                    ><input id="category-name" required maxlength="40" />
+                </div>
+                <div class="form-group">
+                    <label for="category-color">Color</label
+                    ><input type="color" id="category-color" value="#5584ef" />
+                </div>
+                <div id="category-delete-warning" hidden>
+                    Los documentos pasarán a Otros. No se eliminará ningún archivo.
+                </div>
+                <p id="category-message" class="form-message" role="alert"></p>
+                <div class="dialog-actions">
+                    <button type="button" class="danger-button" id="category-delete" hidden>
+                        Eliminar
+                    </button>
+                    <button type="button" class="cancel-button" id="category-cancel">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="primary-button" id="category-save">Guardar</button>
+                </div>
+            </form>
+        </dialog>
+        <!-- Punto de entrada de la aplicación -->
+        <script type="module" src="js/app.js"></script>
+    </body>
+</html>

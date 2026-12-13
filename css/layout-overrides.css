@@ -1,0 +1,73 @@
+/* Distribución fija y desplazamiento independiente */
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.sidebar > * {
+    flex-shrink: 0;
+}
+.sidebar .categories-section {
+    margin-bottom: 24px;
+}
+
+.main-scroll {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior-y: contain;
+}
+.main-scroll:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+@media (max-width: 750px) {
+    .sidebar {
+        height: 100vh;
+        height: 100dvh;
+    }
+    body.sidebar-open .main-scroll {
+        overflow: hidden;
+    }
+}
+
+/* Barra lateral: bloque inferior junto a las categorías, sin barra visible. */
+.sidebar .sidebar-bottom {
+    margin-top: 0;
+}
+
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+/* Bloquear completamente el desplazamiento lateral en escritorio */
+@media (min-width: 751px) {
+    .sidebar {
+        overflow: clip;
+    }
+
+    .sidebar .categories-section {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 1;
+        min-height: 0;
+    }
+
+    #categories-navigation {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+}
+
+/* En ventanas muy bajas, conservar el acceso a todos los controles. */
+@media (min-width: 751px) and (max-height: 640px) {
+    .sidebar {
+        overflow-y: auto;
+    }
+
+    .sidebar .categories-section {
+        flex-shrink: 0;
+    }
+}

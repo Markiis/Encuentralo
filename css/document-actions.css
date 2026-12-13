@@ -1,0 +1,91 @@
+/* ==========================
+   ACCIONES DE DOCUMENTOS
+========================== */
+
+.document-main {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+}
+
+.document-main:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.document-actions {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.document-actions-toggle {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 23px;
+    border-radius: 7px;
+}
+
+.document-actions-toggle:hover,
+.document-actions-toggle[aria-expanded="true"] {
+    background: var(--active-surface);
+    color: var(--primary);
+}
+
+.document-actions-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 200px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    box-shadow: var(--menu-shadow);
+    z-index: 20;
+}
+
+.document-action {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    border-radius: 6px;
+}
+
+.document-action:hover {
+    background: var(--background);
+}
+
+.document-action.delete-action {
+    color: var(--danger-text);
+    border-top: 1px solid var(--border);
+}
+
+.document-action.delete-action:hover {
+    background: var(--pdf-surface);
+}
+
+@media (max-width: 750px) {
+    .document-main {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .document-main .document-date {
+        flex-basis: 100%;
+        padding-left: 48px;
+    }
+}

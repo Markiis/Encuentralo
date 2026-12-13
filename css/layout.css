@@ -1,0 +1,249 @@
+.app-container {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ==========================
+   BARRA LATERAL
+========================== */
+
+.sidebar {
+    width: 264px;
+    background: var(--sidebar-surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 10px;
+    margin-bottom: 32px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+}
+
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: transparent;
+    color: var(--button-on-color);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 19px;
+}
+
+.sidebar-section {
+    margin-bottom: 24px;
+}
+
+.section-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.sidebar-section > .section-label {
+    display: block;
+    padding: 0 11px;
+    margin-bottom: 13px;
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.nav-item:hover {
+    background: var(--hover-surface);
+    color: var(--text);
+}
+
+.nav-item.active {
+    background: var(--active-surface);
+    color: var(--active-text);
+    font-weight: 600;
+}
+
+.nav-icon {
+    font-size: 18px;
+    width: 20px;
+    text-align: center;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 11px;
+    margin-bottom: 13px;
+}
+
+.add-category {
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 21px;
+}
+
+.category-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.blue {
+    background: #5584ef;
+}
+.green {
+    background: #40b98a;
+}
+.orange {
+    background: #f2a64a;
+}
+.purple {
+    background: #9a7be8;
+}
+.gray {
+    background: #a0a7b5;
+}
+
+.sidebar-bottom {
+    margin-top: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.storage-card {
+    display: flex;
+    gap: 11px;
+    padding: 14px 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.storage-icon {
+    color: var(--primary);
+    font-size: 19px;
+}
+
+.storage-card strong {
+    font-size: 13px;
+}
+
+.storage-card p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 5px;
+}
+
+.settings-link {
+    font-size: 13px;
+}
+
+/* ==========================
+   CONTENIDO PRINCIPAL
+========================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.topbar {
+    height: 68px;
+    padding: 0 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.breadcrumb strong {
+    color: var(--text);
+}
+
+.breadcrumb-separator {
+    color: var(--text-secondary);
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+}
+
+.privacy-indicator {
+    color: var(--text-secondary);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #40b98a;
+}
+
+.user-avatar {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--active-surface);
+    color: var(--active-text);
+    font-weight: 700;
+}
+
+.dashboard {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 40px;
+}

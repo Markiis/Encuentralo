@@ -1,0 +1,38 @@
+/* Navegación por teclado y foco visible. */
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10000;
+    padding: 12px 16px;
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    transform: translateY(-150%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.search-box:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.search-box input:focus-visible {
+    outline: none;
+}
+
+@media (forced-colors: active) {
+    :is(a, button, input, select, textarea):focus-visible,
+    .search-box:focus-within {
+        outline: 2px solid Highlight;
+    }
+}

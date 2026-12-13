@@ -1,0 +1,35 @@
+/* ==========================
+   CONFIGURACIÓN GENERAL
+========================== */
+
+:root {
+    color-scheme: light;
+    --brand: #4f46e5;
+    --button-primary: #4f46e5;
+    --button-primary-hover: #4338ca;
+    --button-on-color: #ffffff;
+    --control-border: #85858e;
+    --danger-button: #b91c1c;
+    --danger-button-hover: #991b1b;
+    --dialog-shadow: 0 16px 48px rgba(0, 0, 0, 0.16);
+    --menu-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    --dialog-overlay: rgba(16, 17, 20, 0.55);
+    --sidebar-overlay: rgba(25, 32, 48, 0.4);
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --background: #f8f9fb;
+    --surface: #ffffff;
+    --text: #18181b;
+    --text-secondary: #626872;
+    --sidebar-surface: #f4f5f7;
+    --hover-surface: #e9ebef;
+    --active-surface: #e8e7fc;
+    --active-text: #4338ca;
+    --pdf-surface: #fef2f2;
+    --danger-text: #b91c1c;
+    --favorite-surface: #fff7ed;
+    --favorite-text: #92400e;
+    --highlight-surface: #fef3c7;
+    --highlight-text: #78350f;
+    --border: #e4e4e7;
+}

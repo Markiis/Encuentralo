@@ -1,0 +1,120 @@
+/* ==========================
+   CONFIRMAR ELIMINACIÓN
+========================== */
+
+.delete-dialog {
+    width: 90%;
+    max-width: 440px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 28px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--dialog-shadow);
+    overflow-y: auto;
+}
+
+.delete-dialog::backdrop {
+    background: var(--dialog-overlay);
+    backdrop-filter: blur(3px);
+}
+
+.delete-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: var(--pdf-surface);
+    color: var(--danger-text);
+    border-radius: 12px;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.delete-dialog h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.delete-description {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+}
+
+.delete-document-info {
+    margin-top: 18px;
+    padding: 15px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.delete-document-info strong {
+    font-size: 14px;
+}
+
+.delete-document-info p {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.delete-warning {
+    margin-top: 18px;
+    color: var(--danger-text);
+    font-size: 14px;
+}
+
+.danger-button {
+    padding: 12px 17px;
+    background: var(--danger-button);
+    color: var(--button-on-color);
+    border-radius: 8px;
+    font-weight: 600;
+    min-height: 44px;
+    transition: background 0.2s;
+}
+
+.danger-button:hover {
+    background: var(--danger-button-hover);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+    .document-main {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .document-actions {
+        align-self: flex-start;
+    }
+
+    .document-actions-toggle {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@media (max-width: 500px) {
+    .delete-dialog {
+        width: calc(100% - 24px);
+        padding: 20px;
+    }
+
+    .delete-dialog .dialog-actions button {
+        width: 100%;
+    }
+}

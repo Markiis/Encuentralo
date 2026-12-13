@@ -1,0 +1,412 @@
+/* ==========================
+   VISTA PREVIA
+========================== */
+
+.preview-dialog {
+    width: 92%;
+    max-width: 1000px;
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 26px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--dialog-shadow);
+    overflow-y: auto;
+}
+
+.preview-dialog::backdrop {
+    background: var(--dialog-overlay);
+    backdrop-filter: blur(3px);
+}
+
+/* CABECERA */
+
+.preview-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.preview-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.preview-title-info {
+    min-width: 0;
+}
+
+.preview-title h2 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.preview-title p {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.preview-header .close-dialog {
+    flex-shrink: 0;
+}
+
+/* VISUALIZADOR */
+
+.preview-content {
+    width: 100%;
+    height: 60vh;
+    min-height: 220px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.preview-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.preview-content img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.preview-help {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.preview-unavailable {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* INFORMACIÓN */
+
+.preview-details {
+    margin-top: 25px;
+}
+
+.preview-details h3 {
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.preview-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.preview-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.preview-detail > span {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.preview-detail strong,
+.preview-detail p {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.preview-detail p {
+    white-space: pre-wrap;
+}
+
+.preview-detail.full-width {
+    grid-column: 1 / -1;
+}
+
+.preview-detail .document-tags {
+    margin-top: 0;
+}
+
+/* ACCIONES */
+
+.preview-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.preview-actions .primary-button {
+    justify-content: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+    .preview-dialog {
+        width: calc(100% - 24px);
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    .preview-title h2 {
+        font-size: 18px;
+    }
+
+    .preview-title p {
+        font-size: 14px;
+    }
+
+    .preview-content {
+        height: 45vh;
+    }
+
+    .preview-details-grid {
+        gap: 15px;
+    }
+
+    .preview-detail strong,
+    .preview-detail p {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 500px) {
+    .preview-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .preview-actions {
+        flex-direction: column-reverse;
+    }
+
+    .preview-actions button,
+    .preview-actions a {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ==========================
+   ARCHIVO ACTUAL
+========================== */
+
+.current-file {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.current-file > span {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.current-file strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.current-file[hidden] {
+    display: none;
+}
+
+/* Vista PDF ampliada en móviles y tablets. */
+@media (max-width: 1024px) {
+    .preview-dialog:has(.preview-pdf) {
+        width: calc(100% - 16px);
+        max-height: 96vh;
+        max-height: 96dvh;
+        padding: 12px;
+    }
+
+    .preview-content:has(.preview-pdf) {
+        height: 72vh;
+        height: 72dvh;
+    }
+
+    .preview-content .preview-pdf {
+        display: block;
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+}
+
+.preview-dialog:has(.local-pdf-viewer) {
+    width: calc(100% - 16px);
+    max-height: 96dvh;
+    padding: 12px;
+}
+
+.preview-content:has(.local-pdf-viewer) {
+    height: 72dvh;
+}
+
+.local-pdf-viewer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+.local-pdf-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.local-pdf-toolbar button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.local-pdf-toolbar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.local-pdf-toolbar span {
+    font-size: 14px;
+    text-align: center;
+}
+
+.local-pdf-viewport {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 8px;
+}
+
+.local-pdf-viewport canvas {
+    display: block;
+    margin-inline: auto;
+    background: white;
+}
+
+/* Vista previa de texto y multimedia. */
+.preview-text-panel,
+.preview-media-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 14px;
+    gap: 12px;
+}
+
+.preview-text-status,
+.preview-media-status {
+    color: var(--text-secondary);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.preview-text {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    user-select: text;
+}
+
+.preview-media-panel {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.preview-media-panel audio,
+.preview-media-panel video {
+    width: 100%;
+    min-height: 0;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.preview-content:has(audio) {
+    height: auto;
+    min-height: 150px;
+}
+
+/* Navegación entre archivos, independiente del visor PDF. */
+.preview-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.preview-navigation[hidden] {
+    display: none;
+}
+
+.preview-navigation .recent-carousel-arrow {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+#preview-position {
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+    .preview-navigation {
+        gap: 4px;
+    }
+}

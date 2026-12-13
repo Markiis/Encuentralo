@@ -1,0 +1,32 @@
+# Dependencias
+node_modules/
+
+# Compilación
+/dist/
+
+# Registros y archivos temporales
+*.log
+*.tmp
+*.temp
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Copias de seguridad
+encuentralo-*.json
+*.zip
+*.ecl
+
+# Informes de Lighthouse
+localhost_*.json
+
+# Documentos privados
+/backups/
+/private/

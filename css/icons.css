@@ -1,0 +1,24 @@
+/* Iconografía vectorial local */
+.ui-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    vertical-align: middle;
+    pointer-events: none;
+}
+.brand-icon .ui-icon {
+    width: 25px;
+    height: 25px;
+}
+.empty-icon .ui-icon {
+    width: 30px;
+    height: 30px;
+}
+.favorite-button.is-favorite .ui-icon {
+    fill: currentColor;
+}
+.document-actions-toggle .ui-icon,
+.category-edit .ui-icon {
+    stroke-width: 3;
+}

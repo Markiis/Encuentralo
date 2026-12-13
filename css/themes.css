@@ -1,0 +1,27 @@
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: #101114;
+    --surface: #18191d;
+    --text: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --sidebar-surface: #141518;
+    --hover-surface: #23242a;
+    --active-surface: #29274a;
+    --active-text: #c7d2fe;
+    --pdf-surface: #382326;
+    --danger-text: #fca5a5;
+    --favorite-surface: #382b1c;
+    --favorite-text: #fbbf24;
+    --highlight-surface: #59451d;
+    --highlight-text: #fef3c7;
+    --border: #2d2e34;
+    --primary: #a5b4fc;
+    --primary-dark: #6366f1;
+    --control-border: #73737f;
+    --button-primary: #4f46e5;
+    --button-primary-hover: #4338ca;
+    --dialog-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    --menu-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    --dialog-overlay: rgba(0, 0, 0, 0.7);
+    --sidebar-overlay: rgba(0, 0, 0, 0.6);
+}

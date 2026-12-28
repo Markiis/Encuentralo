@@ -33,16 +33,41 @@ Es un proyecto de portfolio centrado en el desarrollo web, la persistencia local
 
 ## Funcionalidades
 
-- Gestión de documentos: añadir, editar, descargar y eliminar archivos.
+**Guardar y organizar**
+
+- Alta de varios archivos a la vez, con selector o arrastrándolos a la ventana.
 - Categorías personalizables, etiquetas, favoritos y documentos recientes.
-- Búsqueda instantánea por metadatos, filtros y ordenación.
-- Compatibilidad con 33 extensiones de archivo.
-- Vista previa de PDF, imágenes, texto y multimedia compatible con el navegador.
-- Carruseles de documentos recientes y navegación entre vistas previas.
-- Estadísticas de almacenamiento y recordatorios de copias de seguridad.
+- Selección múltiple para mover, descargar en ZIP o eliminar.
+- Papelera de 30 días con opción de deshacer.
+
+**Encontrar**
+
+- Búsqueda en nombre, etiquetas y descripción, y también **dentro de PDF y archivos de texto o datos**.
+- Filtros, ordenación y atajo `Ctrl + K`.
+- Vista de lista o cuadrícula con miniaturas de PDF e imágenes.
+- Vista previa de PDF, imágenes, texto y multimedia, con panel de detalles.
+
+**No olvidar**
+
+- Fecha de vencimiento opcional para garantías, seguros o contratos.
+- Sección de vencimientos y exportación al calendario (`.ics`).
+- Recordatorio de copia de seguridad.
+
+**Proteger**
+
 - Exportación y restauración ZIP, copias cifradas ECL e importación de copias JSON anteriores.
-- Diseño responsive, modo claro, oscuro y automático.
-- PWA instalable con funcionamiento sin conexión tras la primera carga completa.
+- Estadísticas de almacenamiento.
+
+**Usar donde sea**
+
+- 33 extensiones de archivo admitidas.
+- Diseño adaptable con barra inferior en móvil.
+- Modo claro, oscuro y automático.
+- PWA instalable que funciona sin conexión tras la primera carga completa.
+
+## Actualizar desde la versión 1
+
+Los documentos y las copias de seguridad existentes siguen siendo válidos; no hay que hacer nada. El texto y las miniaturas se preparan en segundo plano la primera vez que se abre la aplicación.
 
 ## Tecnologías
 
@@ -72,6 +97,7 @@ Encuentralo/
 │   ├── features/       # Funcionalidades
 │   └── utils/          # Utilidades compartidas
 ├── scripts/            # Compilación
+├── tests/              # Pruebas automatizadas
 ├── index.html
 ├── manifest.json
 ├── sw.js
@@ -80,16 +106,7 @@ Encuentralo/
 
 ## Rendimiento y accesibilidad
 
-Resultados de las auditorías Lighthouse en producción, comunicados por el autor el 13 de diciembre de 2026:
-
-| Indicador      | Escritorio |   Móvil |
-| -------------- | ---------: | ------: |
-| Performance    |    100/100 | 100/100 |
-| Accessibility  |    100/100 | 100/100 |
-| Best Practices |    100/100 | 100/100 |
-| SEO            |    100/100 | 100/100 |
-
-La compilación optimiza CSS y JavaScript, utiliza fuentes WOFF2 locales y genera una revisión automática de la caché. Los resultados de Lighthouse corresponden a las pruebas realizadas y pueden variar según el entorno; no constituyen una certificación de accesibilidad.
+La compilación agrupa y minifica CSS y JavaScript, utiliza una fuente WOFF2 local y genera una revisión automática de la caché. La interfaz se puede manejar con teclado, respeta la preferencia de movimiento reducido y cuida el contraste en ambos temas. No constituye una certificación de accesibilidad.
 
 ## Privacidad y seguridad
 
@@ -119,6 +136,7 @@ Abrir `http://localhost:5500` en el navegador. No abrir `index.html` mediante `f
 npm run format:check
 npm run lint
 npm run lint:css
+npm test
 npm audit
 ```
 
@@ -133,12 +151,14 @@ Detener previamente el servidor de desarrollo si está utilizando el mismo puert
 
 ## Despliegue continuo
 
-GitHub Actions ejecuta las comprobaciones de formato, JavaScript y CSS, instala las dependencias y compila el proyecto cuando se actualiza la rama `main`. Si las comprobaciones y la compilación son correctas, publica `dist/` en GitHub Pages.
+GitHub Actions instala las dependencias, comprueba formato, JavaScript y CSS, ejecuta las pruebas y compila el proyecto cuando se actualiza la rama `main`. Si todo es correcto, publica `dist/` en GitHub Pages.
 
 ## Limitaciones
 
 - No hay sincronización entre dispositivos ni almacenamiento remoto.
-- La búsqueda se basa en metadatos; no incluye OCR ni indexación integral del contenido de los archivos.
+- No hay OCR: no se busca dentro de imágenes ni de PDF escaneados, ni dentro de documentos de Office.
+- En PDF se indexan las primeras 50 páginas (hasta 50 000 caracteres); los de más de 40 MB no se analizan.
+- La papelera no se incluye en las copias de seguridad.
 - No todos los formatos admitidos disponen de vista previa. La reproducción multimedia depende del navegador.
 - La capacidad de almacenamiento depende del navegador y del dispositivo.
 - Cambiar de origen requiere trasladar los documentos mediante una copia de seguridad.
@@ -146,4 +166,4 @@ GitHub Actions ejecuta las comprobaciones de formato, JavaScript y CSS, instala 
 
 ## Licencia
 
-La licencia del código propio está pendiente de definición. Las bibliotecas y fuentes de terceros conservan sus respectivas licencias, incluidas en `assets/`.
+[MIT](LICENSE) © 2026 Marcos López Vela. Las bibliotecas y fuentes de terceros conservan sus respectivas licencias, incluidas en `assets/`.

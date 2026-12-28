@@ -1,6 +1,9 @@
 // Actualizar la revisión y el inventario al publicar cambios.
 const PREFIX = "encuentralo:" + self.registration.scope + ":";
-const CACHE = PREFIX + "2.1.0-source-1";
+const CACHE = PREFIX + "2.2.0-source-1";
+// El OCR pesa: no se precarga, se guarda la primera vez que se usa.
+const OCR_CACHE = PREFIX + "ocr-7.0.0";
+const OCR_PATH = new URL("assets/vendor/tesseract/", self.registration.scope).href;
 const ASSETS = [
     "index.html",
     "manifest.json",
@@ -40,6 +43,7 @@ const ASSETS = [
     "js/features/favorites.js",
     "js/features/indexer.js",
     "js/features/media-preview.js",
+    "js/features/ocr.js",
     "js/features/pdf-viewer.js",
     "js/features/search.js",
     "js/features/selection.js",
@@ -73,7 +77,8 @@ self.addEventListener("activate", (event) => {
     event.waitUntil(
         (async () => {
             for (const key of await caches.keys()) {
-                if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+                if (key.startsWith(PREFIX) && key !== CACHE && key !== OCR_CACHE)
+                    await caches.delete(key);
             }
             await self.clients.claim();
         })(),
@@ -87,6 +92,19 @@ self.addEventListener("fetch", (event) => {
     if (request.method !== "GET") return;
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+    if (url.href.startsWith(OCR_PATH)) {
+        event.respondWith(
+            (async () => {
+                const cache = await caches.open(OCR_CACHE);
+                const cached = await cache.match(request);
+                if (cached) return cached;
+                const response = await fetch(request);
+                if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+                return response;
+            })(),
+        );
+        return;
+    }
     const navigation =
         request.mode === "navigate" &&
         (url.pathname === new URL(self.registration.scope).pathname ||

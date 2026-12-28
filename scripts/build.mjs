@@ -58,9 +58,12 @@ const html = await readFile(join(root, "index.html"), "utf8");
 if (!html.includes('src="js/app.js"')) throw new Error("Punto de entrada HTML no encontrado.");
 await writeFile(
     join(dist, "index.html"),
-    html.replace('src="js/app.js"', 'src="js/core/app.bundle.js"')
-        .replace('<link rel="stylesheet" href="css/styles.css" />',
-            '<link rel="stylesheet" href="css/styles.css" />\n        <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />'),
+    html
+        .replace('src="js/app.js"', 'src="js/core/app.bundle.js"')
+        .replace(
+            '<link rel="stylesheet" href="css/styles.css" />',
+            '<link rel="stylesheet" href="css/styles.css" />\n        <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />',
+        ),
 );
 async function files(dir, prefix = "") {
     const result = [];
@@ -71,7 +74,10 @@ async function files(dir, prefix = "") {
     }
     return result.sort();
 }
-const assets = (await files(dist)).filter((path) => !/(?:LICENSE|OFL\.txt)$/.test(path));
+// El OCR no se precarga (ver sw.js).
+const assets = (await files(dist)).filter(
+    (path) => !/LICENSE|OFL\.txt$/.test(path) && !path.startsWith("assets/vendor/tesseract/"),
+);
 const hash = createHash("sha256");
 for (const path of assets) hash.update(path).update(await readFile(join(dist, path)));
 const sw = await readFile(join(root, "sw.js"), "utf8");

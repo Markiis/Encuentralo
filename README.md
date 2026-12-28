@@ -43,6 +43,7 @@ Es un proyecto de portfolio centrado en el desarrollo web, la persistencia local
 **Encontrar**
 
 - Búsqueda en nombre, etiquetas y descripción, y también **dentro de PDF, Word, Excel, PowerPoint, OpenDocument y archivos de texto o datos**.
+- **Lectura de fotos y documentos escaneados (OCR en español)**, hecha en tu dispositivo: nada se envía fuera.
 - Filtros, ordenación y atajo `Ctrl + K`.
 - Vista de lista o cuadrícula con miniaturas de PDF e imágenes.
 - Vista previa de PDF, imágenes, texto y multimedia, con panel de detalles.
@@ -78,6 +79,7 @@ Los documentos y las copias de seguridad existentes siguen siendo válidos; no h
 | IndexedDB                         | Persistencia de archivos y metadatos        |
 | Service Worker y Web App Manifest | Instalación y disponibilidad offline        |
 | Web Crypto API                    | Cifrado de copias de seguridad              |
+| Tesseract.js                      | OCR local en español                        |
 | PDF.js y zip.js                   | Visualización PDF y gestión de archivos ZIP |
 | Node.js, esbuild y wawoff2        | Compilación y optimización                  |
 | Prettier, ESLint y Stylelint      | Formato y calidad del código                |
@@ -157,7 +159,8 @@ GitHub Actions instala las dependencias, comprueba formato, JavaScript y CSS, ej
 ## Limitaciones
 
 - No hay sincronización entre dispositivos ni almacenamiento remoto.
-- No hay OCR: no se busca dentro de imágenes ni de PDF escaneados.
+- El OCR reconoce español impreso; la letra manuscrita, las fotos torcidas o borrosas y otros idiomas pueden leerse mal o no leerse. En PDF escaneados lee hasta 10 páginas.
+- La primera vez que hace falta, el OCR descarga unos 6 MB; hasta entonces no está disponible sin conexión.
 - No se busca dentro de los formatos antiguos de Office (`.doc`, `.xls`, `.ppt`) ni en `.rtf`. En Excel se busca el texto de las celdas, no los números.
 - La copia ZIP admite hasta 2 GiB y la cifrada hasta 512 MiB; las copias muy grandes necesitan un equipo con memoria y espacio suficientes.
 - En PDF se indexan las primeras 200 páginas (hasta 200 000 caracteres); los de más de 40 MB no se analizan.

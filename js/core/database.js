@@ -7,6 +7,9 @@ const DEFAULT_CATEGORIES = [
 ];
 const DB_NAME = "encuentralo";
 const DB_VERSION = 2;
+const TRASH_DAYS = 30;
+// Datos derivados del archivo: se recalculan y no viajan en las copias.
+const INDEX_FIELDS = ["searchText", "thumb", "indexed"];
 
 let dbPromise = null;
 
@@ -107,7 +110,7 @@ function saveDocument(data) {
     return persistDocument(data, false);
 }
 
-async function persistDocument(data, editing) {
+async function persistDocument(data, editing, fileReplaced = false) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
         const tx = db.transaction(["documents", "categories"], "readwrite");
@@ -123,7 +126,15 @@ async function persistDocument(data, editing) {
             }
             const write = (previous) => {
                 const record = { ...data, category: c.name, categoryId: c.id };
-                if (editing) record.favorite = previous.favorite;
+                delete record.fileReplaced;
+                if (editing) {
+                    record.favorite = previous.favorite;
+                    for (const key of [...INDEX_FIELDS, "deletedAt"]) {
+                        delete record[key];
+                        const stale = fileReplaced && key !== "deletedAt";
+                        if (key in previous && !stale) record[key] = previous[key];
+                    }
+                }
                 const req = editing ? docs.put(record) : docs.add(record);
                 req.onsuccess = () => {
                     result = req.result;
@@ -157,8 +168,78 @@ async function getAllDocuments() {
 }
 
 // Actualizar un documento existente
-function updateDocument(data) {
-    return persistDocument(data, true);
+function updateDocument(data, { fileReplaced = false } = {}) {
+    return persistDocument(data, true, fileReplaced);
+}
+
+// Modificar varios documentos en una sola transacción.
+async function editDocuments(ids, change) {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction("documents", "readwrite");
+        const store = tx.objectStore("documents");
+        let changed = 0;
+        tx.oncomplete = () => resolve(changed);
+        tx.onabort = () => reject(tx.error || new Error("Operación cancelada."));
+        for (const id of ids)
+            store.get(id).onsuccess = (e) => {
+                const record = e.target.result;
+                if (!record || change(record) === false) return;
+                store.put(record);
+                changed++;
+            };
+    });
+}
+
+// Cambios parciales (índice de contenido): no pisan una edición posterior.
+async function patchDocument(id, changes, expectedUpdatedAt) {
+    const changed = await editDocuments([id], (record) => {
+        if (expectedUpdatedAt !== undefined && record.updatedAt !== expectedUpdatedAt)
+            return false;
+        Object.assign(record, changes);
+    });
+    return changed === 1;
+}
+
+function trashDocuments(ids) {
+    const deletedAt = new Date().toISOString();
+    return editDocuments(ids, (record) => {
+        record.deletedAt = deletedAt;
+    });
+}
+
+function restoreFromTrash(ids) {
+    return editDocuments(ids, (record) => {
+        delete record.deletedAt;
+    });
+}
+
+function removeDocuments(ids) {
+    return writeDocument((store) => {
+        ids.forEach((id) => store.delete(id));
+        return store.count();
+    });
+}
+
+async function moveToCategory(ids, categoryId) {
+    const category = (await getCategories()).find((c) => c.id === categoryId);
+    if (!category) throw new Error("La categoría ya no existe.");
+    const updatedAt = new Date().toISOString();
+    return editDocuments(ids, (record) => {
+        Object.assign(record, { categoryId, category: category.name, updatedAt });
+    });
+}
+
+function trashDaysLeft(deletedAt, now = Date.now()) {
+    return Math.max(0, TRASH_DAYS - Math.floor((now - Date.parse(deletedAt)) / 86400000));
+}
+
+async function purgeTrash(now = Date.now()) {
+    const expired = (await getAllDocuments())
+        .filter((d) => d.deletedAt && trashDaysLeft(d.deletedAt, now) === 0)
+        .map((d) => d.id);
+    if (expired.length) await removeDocuments(expired);
+    return expired.length;
 }
 
 // Eliminar un documento
@@ -279,6 +360,12 @@ const EncuentraloDB = {
     getAll: getAllDocuments,
     update: updateDocument,
     remove: deleteDocument,
+    removeMany: removeDocuments,
+    patch: patchDocument,
+    trash: trashDocuments,
+    restoreFromTrash,
+    moveToCategory,
+    purgeTrash,
     snapshot: backupSnapshot,
     restore: restoreSnapshot,
     toggleFavorite: toggleDocumentFavorite,
@@ -290,7 +377,16 @@ async function backupSnapshot() {
         const tx = db.transaction(["documents", "categories"], "readonly");
         const d = tx.objectStore("documents").getAll(),
             c = tx.objectStore("categories").getAll();
-        tx.oncomplete = () => resolve({ documents: d.result, categories: c.result });
+        tx.oncomplete = () => {
+            const documents = d.result
+                .filter((doc) => !doc.deletedAt)
+                .map((doc) => {
+                    const copy = { ...doc };
+                    for (const key of INDEX_FIELDS) delete copy[key];
+                    return copy;
+                });
+            resolve({ documents, categories: c.result });
+        };
         tx.onabort = () => reject(tx.error || new Error("Lectura cancelada"));
     });
 }
@@ -311,7 +407,7 @@ async function restoreSnapshot(data, mode) {
         dr.onsuccess = () => {
             try {
                 const existing = mode === "replace" ? [] : cr.result;
-                const current = mode === "replace" ? [] : dr.result;
+                const current = mode === "replace" ? [] : dr.result.filter((d) => !d.deletedAt);
                 if (mode === "replace") {
                     docs.clear();
                     cats.clear();
@@ -344,6 +440,7 @@ async function restoreSnapshot(data, mode) {
                         d.favorite,
                         d.createdAt,
                         d.updatedAt,
+                        d.dueDate,
                     ]);
                 const known = new Map();
                 for (const d of current) {
@@ -394,4 +491,4 @@ async function clearDocumentData() {
     });
 }
 
-export { normalizeCategory, EncuentraloDB, DEFAULT_CATEGORIES, clearDocumentData };
+export { normalizeCategory, EncuentraloDB, DEFAULT_CATEGORIES, clearDocumentData, trashDaysLeft };

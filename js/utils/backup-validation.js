@@ -2,6 +2,7 @@ import { isSafeMime } from "./file-validation.js";
 import { formatForName } from "./file-formats.js";
 import { normalizeCategory } from "../core/database.js";
 import { zipLimit } from "./backup-zip.js";
+import { isValidDueDate } from "./due-dates.js";
 
 export const backupLimits = Object.freeze({
     categories: 1000,
@@ -97,6 +98,7 @@ export function validateBackup(raw, binary = false) {
             d.tags.length > backupLimits.tags ||
             !d.tags.every((t) => str(t, backupLimits.tagLength) && t.trim()) ||
             !str(d.description, 500) ||
+            (d.dueDate !== undefined && d.dueDate !== "" && !isValidDueDate(d.dueDate)) ||
             typeof d.favorite !== "boolean" ||
             !str(d.createdAt, 100) ||
             !str(d.updatedAt, 100) ||
@@ -122,6 +124,7 @@ export function validateBackup(raw, binary = false) {
             favorite: d.favorite,
             createdAt: d.createdAt,
             updatedAt: d.updatedAt,
+            ...(d.dueDate && { dueDate: d.dueDate }),
             file: binary ? null : new Blob([decoded], { type: d.fileType }),
         };
     });

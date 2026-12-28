@@ -110,14 +110,15 @@ function saveDocument(data) {
     return persistDocument(data, false);
 }
 
-async function persistDocument(data, editing, fileReplaced = false) {
+async function persistDocument(data, editing, { fileReplaced = false, expectedUpdatedAt } = {}) {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
         const tx = db.transaction(["documents", "categories"], "readwrite");
         const docs = tx.objectStore("documents");
-        let result;
+        let result, failure;
         tx.oncomplete = () => resolve(result);
-        tx.onabort = () => reject(tx.error || new Error("Documento o categoría no disponible."));
+        tx.onabort = () =>
+            reject(failure || tx.error || new Error("Documento o categoría no disponible."));
         tx.objectStore("categories").get(data.categoryId).onsuccess = (e) => {
             const c = e.target.result;
             if (!c) {
@@ -141,11 +142,20 @@ async function persistDocument(data, editing, fileReplaced = false) {
             };
             if (editing)
                 docs.get(data.id).onsuccess = (e) => {
-                    if (!e.target.result) {
+                    const previous = e.target.result;
+                    const stale =
+                        previous &&
+                        expectedUpdatedAt !== undefined &&
+                        previous.updatedAt !== expectedUpdatedAt;
+                    if (stale)
+                        failure = new Error(
+                            "El documento ha cambiado en otra pestaña. Recarga y vuelve a editarlo.",
+                        );
+                    if (!previous || stale) {
                         tx.abort();
                         return;
                     }
-                    write(e.target.result);
+                    write(previous);
                 };
             else write();
         };
@@ -167,8 +177,8 @@ async function getAllDocuments() {
 }
 
 // Actualizar un documento existente
-function updateDocument(data, { fileReplaced = false } = {}) {
-    return persistDocument(data, true, fileReplaced);
+function updateDocument(data, options) {
+    return persistDocument(data, true, options);
 }
 
 // Modificar varios documentos en una sola transacción.

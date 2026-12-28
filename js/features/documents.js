@@ -25,6 +25,9 @@ const list = $("documents-list");
 const emptyState = $("empty-state");
 const HOME_LIMIT = 8;
 const RECENT_DAYS = 30;
+// Con miles de documentos, pintarlos todos bloquea cada pulsación de la búsqueda.
+const PAGE = 100;
+let pageLimit = PAGE;
 
 const views = {
     home: ["Inicio", "Añadidos recientemente"],
@@ -140,13 +143,25 @@ const groupTitles = { overdue: "Vencidos", soon: "Próximos 30 días", later: "M
 function renderList(documents, grouped) {
     const items = [];
     let group = null;
-    for (const d of documents) {
+    for (const d of documents.slice(0, pageLimit)) {
         const level = grouped && dueInfo(d.dueDate).level;
         if (level && level !== group) {
             group = level;
             items.push(element("h3", "group-title", groupTitles[level]));
         }
         items.push(createDocumentItem(d, documents));
+    }
+    const hidden = documents.length - pageLimit;
+    if (hidden > 0) {
+        const more = element("button", "button show-more", `Mostrar más (${hidden})`);
+        more.type = "button";
+        more.addEventListener("click", () => {
+            const shown = pageLimit;
+            pageLimit += PAGE;
+            render();
+            list.querySelectorAll(".document-main")[shown]?.focus();
+        });
+        items.push(more);
     }
     list.replaceChildren(...items);
 }
@@ -229,6 +244,7 @@ async function loadDocuments() {
 
 // Cambio de sección: se descartan búsqueda y selección.
 async function showRoute() {
+    pageLimit = PAGE;
     resetSearchControls();
     sharedState.selecting = false;
     sharedState.selected.clear();
@@ -269,7 +285,13 @@ async function emptyTrash() {
 
 function initializeDocuments() {
     initializeSearch(() => {
+        pageLimit = PAGE;
         closeDocumentMenus();
+        render();
+    });
+    // Antes que la selección: «Todos» debe incluir también lo que aún no se ha pintado.
+    $("selection-all").addEventListener("click", () => {
+        pageLimit = Infinity;
         render();
     });
     initializeSelection();

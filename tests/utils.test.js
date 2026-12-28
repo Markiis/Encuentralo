@@ -65,3 +65,8 @@ test("los tamaños usan la unidad adecuada y coma decimal", () => {
     assert.equal(formatFileSize(1536), "1,5 KB");
     assert.equal(formatFileSize(94473 * 1024 * 1024), "92,3 GB");
 });
+
+test("el fragmento acierta aunque la coincidencia esté muy al fondo y con acentos", () => {
+    const text = "Número de teléfono. ".repeat(3000) + "Garantía válida hasta 2030.";
+    assert.match(contentSnippet(text, ["garantia"]), /Garantía válida hasta 2030\.$/);
+});

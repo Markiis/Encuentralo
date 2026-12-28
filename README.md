@@ -42,7 +42,7 @@ Es un proyecto de portfolio centrado en el desarrollo web, la persistencia local
 
 **Encontrar**
 
-- Búsqueda en nombre, etiquetas y descripción, y también **dentro de PDF y archivos de texto o datos**.
+- Búsqueda en nombre, etiquetas y descripción, y también **dentro de PDF, Word, Excel, PowerPoint, OpenDocument y archivos de texto o datos**.
 - Filtros, ordenación y atajo `Ctrl + K`.
 - Vista de lista o cuadrícula con miniaturas de PDF e imágenes.
 - Vista previa de PDF, imágenes, texto y multimedia, con panel de detalles.
@@ -56,7 +56,8 @@ Es un proyecto de portfolio centrado en el desarrollo web, la persistencia local
 **Proteger**
 
 - Exportación y restauración ZIP, copias cifradas ECL e importación de copias JSON anteriores.
-- Estadísticas de almacenamiento.
+- Estadísticas de almacenamiento y solicitud de almacenamiento persistente al guardar.
+- Aviso si se intenta sobrescribir un documento modificado en otra pestaña.
 
 **Usar donde sea**
 
@@ -156,8 +157,10 @@ GitHub Actions instala las dependencias, comprueba formato, JavaScript y CSS, ej
 ## Limitaciones
 
 - No hay sincronización entre dispositivos ni almacenamiento remoto.
-- No hay OCR: no se busca dentro de imágenes ni de PDF escaneados, ni dentro de documentos de Office.
-- En PDF se indexan las primeras 50 páginas (hasta 50 000 caracteres); los de más de 40 MB no se analizan.
+- No hay OCR: no se busca dentro de imágenes ni de PDF escaneados.
+- No se busca dentro de los formatos antiguos de Office (`.doc`, `.xls`, `.ppt`) ni en `.rtf`. En Excel se busca el texto de las celdas, no los números.
+- La copia ZIP admite hasta 2 GiB y la cifrada hasta 512 MiB; las copias muy grandes necesitan un equipo con memoria y espacio suficientes.
+- En PDF se indexan las primeras 200 páginas (hasta 200 000 caracteres); los de más de 40 MB no se analizan.
 - La papelera no se incluye en las copias de seguridad.
 - No todos los formatos admitidos disponen de vista previa. La reproducción multimedia depende del navegador.
 - La capacidad de almacenamiento depende del navegador y del dispositivo.

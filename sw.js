@@ -1,6 +1,6 @@
 // Actualizar la revisión y el inventario al publicar cambios.
 const PREFIX = "encuentralo:" + self.registration.scope + ":";
-const CACHE = PREFIX + "2.0.0-source-1";
+const CACHE = PREFIX + "2.1.0-source-1";
 const ASSETS = [
     "index.html",
     "manifest.json",
@@ -54,6 +54,7 @@ const ASSETS = [
     "js/utils/file-validation.js",
     "js/utils/formatters.js",
     "js/utils/icons.js",
+    "js/utils/office-text.js",
     "js/utils/text-search.js",
     "js/utils/ui.js",
 ];

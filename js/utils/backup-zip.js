@@ -1,12 +1,12 @@
 // Copias ZIP v2: entradas sin compresión para limitar el coste de restauración.
-export const zipLimit = 512 * 1024 * 1024;
+export const zipLimit = 2 * 1024 * 1024 * 1024;
 const metadataLimit = 8 * 1024 * 1024;
 const maxDocuments = 10000;
 const pathFor = (index) => `documents/${index}.bin`;
 
 let libraryPromise;
 
-function library() {
+export function loadZipLibrary() {
     if (globalThis.zip) return Promise.resolve(globalThis.zip);
     if (!libraryPromise) {
         libraryPromise = new Promise((resolve, reject) => {
@@ -27,7 +27,7 @@ function library() {
 }
 
 export async function exportZip(data, progress) {
-    const z = await library();
+    const z = await loadZipLibrary();
     const documents = data.documents.map(({ file, ...meta }) => ({ ...meta, fileSize: file.size }));
     const manifest = new Blob([
         JSON.stringify({
@@ -51,15 +51,15 @@ export async function exportZip(data, progress) {
         progress(i + 1, documents.length);
     }
     const result = await writer.close();
-    if (result.size > zipLimit) throw new Error("La copia ZIP supera 512 MiB.");
+    if (result.size > zipLimit) throw new Error("La copia ZIP supera 2 GiB.");
     return result;
 }
 
 // ZIP corriente con los archivos originales, para descargar una selección.
 export async function zipFiles(documents) {
     if (documents.reduce((sum, d) => sum + d.file.size, 0) > zipLimit)
-        throw new Error("La selección supera 512 MiB.");
-    const z = await library();
+        throw new Error("La selección supera 2 GiB.");
+    const z = await loadZipLibrary();
     const writer = new z.ZipWriter(new z.BlobWriter("application/zip"), { useWebWorkers: false });
     const used = new Set();
     for (const { fileName, file } of documents) {
@@ -74,8 +74,8 @@ export async function zipFiles(documents) {
 }
 
 export async function readZip(file, validate, progress) {
-    if (file.size > zipLimit) throw new Error("La copia ZIP supera 512 MiB.");
-    const z = await library();
+    if (file.size > zipLimit) throw new Error("La copia ZIP supera 2 GiB.");
+    const z = await loadZipLibrary();
     const reader = new z.ZipReader(new z.BlobReader(file), { useWebWorkers: false });
     try {
         const entries = new Map();

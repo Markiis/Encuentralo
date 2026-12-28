@@ -126,6 +126,12 @@ function readFields() {
     };
 }
 
+function saveError(error) {
+    if (error.name === "QuotaExceededError")
+        return "No queda espacio en el navegador. Libera espacio o vacía la papelera.";
+    return error.message || "no se pudo guardar";
+}
+
 function fileData(file) {
     return {
         file,
@@ -147,7 +153,10 @@ async function saveEdit(fields, name) {
     };
     if (!data.dueDate) delete data.dueDate;
     if (selected) await validateFile(selected, data.fileName, data.fileType);
-    await EncuentraloDB.update(data, { fileReplaced: !!selected });
+    await EncuentraloDB.update(data, {
+        fileReplaced: !!selected,
+        expectedUpdatedAt: editingDocument.updatedAt,
+    });
 }
 
 // Cada archivo se guarda por separado: uno no válido no impide guardar el resto.
@@ -174,9 +183,11 @@ async function saveNew(fields) {
             added++;
         } catch (error) {
             console.error("Error al guardar:", error);
-            failures.push(`${file.name}: ${error.message || "no se pudo guardar"}`);
+            failures.push(`${file.name}: ${saveError(error)}`);
         }
     }
+    // Pide al navegador que no borre los documentos si le falta espacio.
+    if (added) navigator.storage?.persist?.().catch(() => {});
     return { added, failures };
 }
 
@@ -217,7 +228,7 @@ async function submit(event) {
         await refreshDocuments();
     } catch (error) {
         console.error("Error al guardar:", error);
-        formMessage.textContent = error.message || "No se ha podido guardar el documento.";
+        formMessage.textContent = saveError(error);
     } finally {
         setSaving(false);
         saveButton.textContent = label;

@@ -1,10 +1,14 @@
 import { EncuentraloDB } from "../core/database.js";
 import { sharedState, settingsOperationBusy } from "../core/state.js";
 import { documentFormat } from "../utils/file-formats.js";
+import { loadZipLibrary } from "../utils/backup-zip.js";
+import { isOfficeDocument, officeText } from "../utils/office-text.js";
 import { loadPdfLibrary, pdfOptions } from "./pdf-viewer.js";
 import { paintThumbnail } from "./thumbnails.js";
 
-const textLimit = 50000;
+const textLimit = 200000;
+// Al subirla, los documentos ya guardados se vuelven a analizar.
+const indexVersion = 2;
 const thumbWidth = 360;
 const attempted = new Set();
 let running = false;
@@ -31,7 +35,7 @@ async function analyzePdf(file) {
         }).promise;
         const thumb = await toBlob(canvas);
         let searchText = "";
-        for (let n = 1; n <= Math.min(pdf.numPages, 50) && searchText.length < textLimit; n++) {
+        for (let n = 1; n <= Math.min(pdf.numPages, 200) && searchText.length < textLimit; n++) {
             const content = await (await pdf.getPage(n)).getTextContent();
             searchText += content.items.map((item) => item.str || "").join(" ") + " ";
         }
@@ -61,6 +65,8 @@ async function analyze(documentData) {
     if (id === "image") return analyzeImage(file);
     if (id === "text" || id === "data")
         return { searchText: (await file.slice(0, textLimit * 4).text()).slice(0, textLimit) };
+    if (isOfficeDocument(documentData.fileName))
+        return { searchText: await officeText(file, await loadZipLibrary(), textLimit) };
     return {};
 }
 
@@ -75,7 +81,7 @@ export async function scheduleIndexing() {
         while (
             !settingsOperationBusy() &&
             (pending = sharedState.documents.find(
-                (d) => !d.indexed && !d.deletedAt && !attempted.has(keyOf(d)),
+                (d) => d.indexed !== indexVersion && !d.deletedAt && !attempted.has(keyOf(d)),
             ))
         ) {
             attempted.add(keyOf(pending));
@@ -85,7 +91,7 @@ export async function scheduleIndexing() {
             } catch (error) {
                 console.warn("No se pudo analizar un documento.", error);
             }
-            const changes = { searchText: "", thumb: null, ...result, indexed: 1 };
+            const changes = { searchText: "", thumb: null, ...result, indexed: indexVersion };
             if (!(await EncuentraloDB.patch(pending.id, changes, pending.updatedAt))) continue;
             // La lista puede haberse recargado mientras se analizaba.
             const current = sharedState.documents.find((d) => d.id === pending.id);

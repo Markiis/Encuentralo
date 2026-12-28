@@ -20,8 +20,9 @@ async function key(password, salt) {
     );
 }
 export async function encryptBackup(blob, password) {
-    if (blob.size > maxBytes || password.length < 12)
-        throw new Error("Copia demasiado grande o contraseña inferior a 12 caracteres.");
+    if (blob.size > maxBytes)
+        throw new Error("La copia cifrada admite hasta 512 MiB. Descarga la copia ZIP normal.");
+    if (password.length < 12) throw new Error("La contraseña necesita al menos 12 caracteres.");
     const header = new Uint8Array(headerSize);
     header.set(magic);
     crypto.getRandomValues(header.subarray(4));

@@ -41,7 +41,10 @@ test("el índice no pisa ediciones y se descarta al cambiar el archivo", async (
     const id = await db.save(doc("dos"));
     const original = await byName("dos");
     await db.update({ ...original, name: "dos editado", updatedAt: "2026-12-02T00:00:00.000Z" });
-    assert.equal(await db.patch(id, { searchText: "viejo", indexed: 1 }, original.updatedAt), false);
+    assert.equal(
+        await db.patch(id, { searchText: "viejo", indexed: 1 }, original.updatedAt),
+        false,
+    );
     const edited = await byName("dos editado");
     assert.equal(await db.patch(id, { searchText: "hola", indexed: 1 }, edited.updatedAt), true);
     await db.update({ ...edited, searchText: undefined, description: "nota" });

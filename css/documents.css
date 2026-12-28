@@ -494,3 +494,10 @@ body[data-view="trash"] .drop-hint {
 .main:has(.selection-bar:not([hidden])) .page {
     padding-bottom: 120px;
 }
+
+.show-more {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 12px auto;
+    display: flex;
+}

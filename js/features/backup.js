@@ -2,9 +2,11 @@ import { encryptBackup, decryptBackup } from "../utils/backup-crypto.js";
 import { validateFile } from "../utils/file-validation.js";
 import { exportZip, readZip, fingerprint } from "../utils/backup-zip.js";
 import { backupLimits, validateBackup } from "../utils/backup-validation.js";
-import { sharedState } from "../core/state.js";
+import { sharedState, settingsOperationBusy } from "../core/state.js";
+import { refreshDocuments } from "../core/document-refresh.js";
+import { confirmDialog } from "../utils/ui.js";
 import { EncuentraloDB } from "../core/database.js";
-import { settingsOperationBusy, updateBackupReminder, refreshSettingsStorage } from "./settings.js";
+import { updateBackupReminder, refreshSettingsStorage } from "./settings.js";
 import { refreshCategories } from "./categories.js";
 
 (() => {
@@ -219,14 +221,16 @@ import { refreshCategories } from "./categories.js";
     restore.onclick = async () => {
         if (busy || settingsOperationBusy() || !pending) return;
         const m = mode.value;
-        if (
-            !confirm(
-                m === "replace"
-                    ? "Se eliminarán TODOS los documentos y categorías actuales y se sustituirán por la copia. ¿Continuar?"
-                    : "¿Combinar la copia con los datos actuales?",
-            )
-        )
-            return;
+        const replace = m === "replace";
+        const accepted = await confirmDialog({
+            title: replace ? "¿Reemplazar todos los datos?" : "¿Combinar la copia?",
+            message: replace
+                ? "Se eliminarán TODOS los documentos, la papelera y las categorías actuales."
+                : "Se añadirán los documentos de la copia que aún no tengas.",
+            confirmLabel: replace ? "Reemplazar" : "Combinar",
+            danger: replace,
+        });
+        if (!accepted || busy || settingsOperationBusy() || !pending) return;
         lock(true);
         message(status, "Restaurando…");
         let committed = false;
@@ -243,8 +247,8 @@ import { refreshCategories } from "./categories.js";
             pending = null;
             file.value = "";
             summary.textContent = "";
-            sharedState.searchDocumentsCache = null;
             await refreshCategories();
+            await refreshDocuments();
             await refreshSettingsStorage();
             updateBackupReminder();
             status.textContent = `Restauración completada: ${result.added} incorporados, ${result.skipped} duplicados omitidos.`;

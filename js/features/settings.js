@@ -1,16 +1,14 @@
 import { documentFormat, fileFormats } from "../utils/file-formats.js";
-import { sharedState } from "../core/state.js";
+import { sharedState, settingsOperationBusy } from "../core/state.js";
 import { formatFileSize } from "../utils/formatters.js";
+import { confirmDialog } from "../utils/ui.js";
 import { EncuentraloDB, clearDocumentData } from "../core/database.js";
+import { refreshDocuments } from "../core/document-refresh.js";
 import { refreshCategories } from "./categories.js";
 
-const preferenceDefaults = { name: "", theme: "light", view: "home", order: "new", reminder: "30" };
-let preferences = { ...preferenceDefaults };
-let deletingAll = false;
+const preferences = sharedState.preferences;
+const preferenceDefaults = { ...preferences };
 const settingsEl = (id) => document.getElementById(id);
-function settingsOperationBusy() {
-    return deletingAll || sharedState.backupBusy === true;
-}
 function applyPreferences() {
     const dark =
         preferences.theme === "dark" ||
@@ -36,8 +34,11 @@ function updateBackupReminder() {
         console.warn("No se pudo consultar la fecha de la última copia.", error);
     }
     const days = Number(preferences.reminder);
-    el.hidden = !days || (Number.isFinite(last) && Date.now() - last < days * 86400000);
-    el.textContent = "Recuerda exportar una copia de seguridad desde Configuración > Seguridad.";
+    el.hidden =
+        !days ||
+        sharedState.reminderDismissed ||
+        !sharedState.documents.some((d) => !d.deletedAt) ||
+        (Number.isFinite(last) && Date.now() - last < days * 86400000);
 }
 function savePreferences() {
     try {
@@ -61,7 +62,7 @@ function initializeSettings() {
                 preferences[k] = saved[k].slice(0, 60);
         }
     } catch (error) {
-        preferences = { ...preferenceDefaults };
+        Object.assign(preferences, preferenceDefaults);
         console.warn("No se pudieron recuperar las preferencias.", error);
         settingsEl("pref-status").textContent =
             "No se pudieron recuperar las preferencias. Se utilizan los valores predeterminados.";
@@ -75,7 +76,7 @@ function initializeSettings() {
         });
     }
     settingsEl("pref-reset").onclick = () => {
-        preferences = { ...preferenceDefaults };
+        Object.assign(preferences, preferenceDefaults);
         for (const k of Object.keys(preferences)) settingsEl("pref-" + k).value = preferences[k];
         savePreferences();
     };
@@ -195,10 +196,15 @@ settingsEl("storage-request").onclick = async () => {
 };
 settingsEl("settings-delete").onclick = async () => {
     if (settingsOperationBusy()) return;
-    if (!confirm("Se eliminarán todos los documentos y categorías personalizadas. ¿Continuar?"))
-        return;
-    if (prompt("Escribe ELIMINAR para confirmar") !== "ELIMINAR") return;
-    deletingAll = true;
+    const accepted = await confirmDialog({
+        title: "¿Eliminar todos los datos?",
+        message: "Se borrarán todos los documentos, la papelera y las categorías personalizadas.",
+        confirmLabel: "Eliminar todo",
+        danger: true,
+        requireText: "ELIMINAR",
+    });
+    if (!accepted || settingsOperationBusy()) return;
+    sharedState.deletingAll = true;
     const button = settingsEl("settings-delete");
     button.disabled = true;
     const controls = ["backup-export", "backup-import", "backup-file", "backup-mode"].map(
@@ -208,8 +214,8 @@ settingsEl("settings-delete").onclick = async () => {
     controls.forEach((e) => (e.disabled = true));
     try {
         await clearDocumentData();
-        sharedState.searchDocumentsCache = null;
         await refreshCategories();
+        await refreshDocuments();
         await refreshSettingsStorage();
         settingsEl("settings-delete-status").textContent = "Datos documentales eliminados.";
     } catch (e) {
@@ -217,16 +223,10 @@ settingsEl("settings-delete").onclick = async () => {
         settingsEl("settings-delete-status").textContent =
             "No se pudo completar o actualizar la eliminación. Recarga para comprobar.";
     } finally {
-        deletingAll = false;
+        sharedState.deletingAll = false;
         button.disabled = false;
         controls.forEach((e, i) => (e.disabled = states[i]));
     }
 };
 
-export {
-    initializeSettings,
-    settingsOperationBusy,
-    refreshSettingsStorage,
-    updateBackupReminder,
-    preferences,
-};
+export { initializeSettings, refreshSettingsStorage, updateBackupReminder };

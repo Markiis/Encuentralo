@@ -1,0 +1,215 @@
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+        transform 140ms var(--ease),
+        background-color 140ms ease,
+        border-color 140ms ease;
+}
+
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.bottom-bar button:active {
+    transform: scale(0.97);
+}
+
+.button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.button.ghost {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.button.ghost[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.button.danger {
+    color: var(--danger);
+}
+
+.icon-button {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius);
+    color: var(--muted);
+    transition:
+        transform 140ms var(--ease),
+        background-color 140ms ease,
+        color 140ms ease;
+}
+
+.icon-button.small {
+    width: 32px;
+    height: 32px;
+}
+
+.icon-button[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: default;
+}
+
+@media (hover: hover) {
+    .button:hover:not(:disabled) {
+        background: var(--hover);
+    }
+
+    .button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+    }
+
+    .button.danger:hover:not(:disabled) {
+        background: var(--danger-soft);
+    }
+
+    .icon-button:hover:not(:disabled, [aria-disabled="true"]) {
+        background: var(--hover);
+        color: var(--text);
+    }
+}
+
+/* El botón de confirmar un borrado sí va relleno. */
+.dialog-actions #confirm-accept.danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--surface);
+}
+
+input:not([type="checkbox"], [type="color"], [type="search"], [type="file"]),
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+textarea {
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+}
+
+label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+label > :is(input, select) {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.text-link {
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 12px;
+}
+
+.segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+}
+
+.segmented [aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--accent-text);
+    box-shadow: var(--shadow-sm);
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.tag {
+    padding: 1px 8px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.toasts {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: grid;
+    gap: 8px;
+    width: min(380px, calc(100% - 32px));
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: var(--shadow-lg);
+    overflow-wrap: anywhere;
+    transition:
+        transform 260ms var(--ease),
+        opacity 260ms var(--ease);
+
+    @starting-style {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+.toast-action {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid currentcolor;
+    border-radius: 8px;
+    color: inherit;
+    font-weight: 700;
+}

@@ -1,3 +1,20 @@
+export async function loadPdfLibrary() {
+    const library = await import("../../assets/vendor/pdfjs/pdf.mjs");
+    library.GlobalWorkerOptions.workerSrc = new URL(
+        "../../assets/vendor/pdfjs/pdf.worker.mjs",
+        import.meta.url,
+    ).href;
+    return library;
+}
+
+export const pdfOptions = (data) => ({
+    data,
+    isEvalSupported: false,
+    useWasm: false,
+    maxImageSize: 16000000,
+    enableXfa: false,
+});
+
 // Visor local: una página a la vez para limitar el consumo de memoria.
 export function mountPdfViewer(container, file) {
     const root = document.createElement("div");
@@ -108,23 +125,13 @@ export function mountPdfViewer(container, file) {
 
     async function load() {
         try {
-            const library = await import("../../assets/vendor/pdfjs/pdf.mjs");
+            const library = await loadPdfLibrary();
             if (disposed) return;
-            library.GlobalWorkerOptions.workerSrc = new URL(
-                "../../assets/vendor/pdfjs/pdf.worker.mjs",
-                import.meta.url,
-            ).href;
             if (file.size > 64 * 1024 * 1024)
                 throw new Error("PDF demasiado grande para vista previa.");
             const data = await file.arrayBuffer();
             if (disposed) return;
-            loadingTask = library.getDocument({
-                data,
-                isEvalSupported: false,
-                useWasm: false,
-                maxImageSize: 16000000,
-                enableXfa: false,
-            });
+            loadingTask = library.getDocument(pdfOptions(data));
             pdf = await loadingTask.promise;
             if (!disposed) requestRender();
         } catch (error) {

@@ -1,56 +1,27 @@
 import { documentFormat, fileFormats } from "../utils/file-formats.js";
-import { preferences } from "./settings.js";
-import { categories } from "./categories.js";
-import {
-    currentView,
-    documentsSectionTitle,
-    documentsSectionDescription,
-    viewAllDocuments,
-} from "../core/navigation.js";
-import { closeDocumentMenus } from "./document-actions.js";
+import { normalizeSearch, contentSnippet } from "../utils/text-search.js";
+import { dueInfo } from "../utils/due-dates.js";
 import { sharedState } from "../core/state.js";
-import { documentsError, renderDocuments } from "./documents.js";
 
-// Búsqueda local sobre metadatos; no modifica IndexedDB.
+// Búsqueda local sobre metadatos y contenido indexado.
 const searchInput = document.getElementById("search-input");
 const searchClear = document.getElementById("search-clear");
 const filterToggle = document.getElementById("filter-toggle");
 const filterPanel = document.getElementById("filter-panel");
 const filterCount = document.getElementById("filter-count");
-const searchScope = document.getElementById("search-scope");
 const searchFilters = Object.fromEntries(
     ["category", "type", "extension", "date", "favorite", "order"].map((k) => [
         k,
         document.getElementById("filter-" + k),
     ]),
 );
+const contentCache = new WeakMap();
 
-function normalizeSearch(value) {
-    return String(value ?? "")
-        .normalize("NFD")
-        .replace(/\p{M}/gu, "")
-        .toLocaleLowerCase("es");
-}
-function searchWords() {
-    return normalizeSearch(searchInput.value).trim().split(/\s+/).filter(Boolean);
-}
-function activeFilterCount() {
-    return Object.entries(searchFilters).filter(
-        ([k, e]) => e.value !== (k === "order" ? preferences.order : ""),
-    ).length;
-}
-for (const format of fileFormats) {
-    searchFilters.type.add(new Option(format.label, format.id));
-}
-searchFilters.type.add(new Option("Otros", "other"));
-
-function fileExtension(name) {
-    return (
-        String(name ?? "")
-            .toLowerCase()
-            .match(/\.([^.]+)$/)?.[1] ?? ""
-    );
-}
+const searchWords = () => normalizeSearch(searchInput.value).trim().split(/\s+/).filter(Boolean);
+const defaultValue = (key) => (key === "order" ? sharedState.preferences.order : "");
+const activeFilterCount = () =>
+    Object.entries(searchFilters).filter(([k, e]) => e.value !== defaultValue(k)).length;
+const searchIsActive = () => searchWords().length > 0 || activeFilterCount() > 0;
 
 function refreshExtensionOptions() {
     const selected = searchFilters.extension.value;
@@ -65,38 +36,52 @@ function refreshExtensionOptions() {
     searchFilters.extension.value = extensions.includes(selected) ? selected : "";
     searchFilters.extension.disabled = extensions.length === 0;
 }
-refreshExtensionOptions();
 
-function searchIsActive() {
-    return searchWords().length > 0 || activeFilterCount() > 0;
+function metadataText(d) {
+    const format = documentFormat(d);
+    return normalizeSearch(
+        [
+            d.name,
+            d.fileName,
+            d.category,
+            ...(d.tags || []),
+            d.description,
+            dueInfo(d.dueDate) ? d.dueDate : "",
+            format.label,
+            format.badge,
+        ].join(" "),
+    );
 }
-function applyDocumentSearch(docs) {
+
+// El contenido se normaliza una vez por documento cargado, no en cada pulsación.
+function contentText(d) {
+    let cached = contentCache.get(d);
+    if (cached?.source !== d.searchText) {
+        cached = { source: d.searchText, value: normalizeSearch(d.searchText) };
+        contentCache.set(d, cached);
+    }
+    return cached.value;
+}
+
+function applyDocumentSearch(docs, { keepOrder = false } = {}) {
     const words = searchWords();
     const f = Object.fromEntries(Object.entries(searchFilters).map(([k, e]) => [k, e.value]));
     const now = Date.now();
     const result = docs.filter((d) => {
         const format = documentFormat(d);
-        const haystack = normalizeSearch(
-            [
-                d.name,
-                d.fileName,
-                d.category,
-                ...(d.tags || []),
-                d.description,
-                format.label,
-                format.badge,
-            ].join(" "),
-        );
         const date = new Date(d.createdAt).getTime();
+        const extension = String(d.fileName).toLowerCase().split(".").pop();
+        const meta = words.length ? metadataText(d) : "";
         return (
-            words.every((w) => haystack.includes(w)) &&
+            words.every((w) => meta.includes(w) || contentText(d).includes(w)) &&
             (!f.category || d.categoryId === f.category) &&
             (!f.type || format.id === f.type) &&
-            (!f.extension || fileExtension(d.fileName) === f.extension) &&
+            (!f.extension || extension === f.extension) &&
             (!f.date || (date >= now - Number(f.date) * 86400000 && date <= now)) &&
             (!f.favorite || d.favorite === true)
         );
     });
+    if (keepOrder) return result;
     const nameCompare = (a, b) =>
         String(a.name).localeCompare(String(b.name), "es", { sensitivity: "base", numeric: true });
     const comparators = {
@@ -109,128 +94,130 @@ function applyDocumentSearch(docs) {
     };
     return result.sort(comparators[f.order] || comparators.new);
 }
+
+// Fragmento del contenido cuando la coincidencia no está en los datos visibles.
+function searchSnippet(d) {
+    const words = searchWords();
+    if (!words.length) return "";
+    const meta = metadataText(d);
+    return contentSnippet(
+        d.searchText,
+        words.filter((w) => !meta.includes(w)),
+    );
+}
+
 function highlightSearchName(element, name) {
     const original = String(name ?? "");
-    const words = searchWords();
-    const normalized = normalizeSearch(original);
-    // Map normalized characters back to original graphemes, including accents.
-    const segments =
-        typeof Intl.Segmenter === "function"
-            ? [...new Intl.Segmenter("es", { granularity: "grapheme" }).segment(original)]
-            : [...original].map((segment, i) => ({
-                  segment,
-                  index: [...original].slice(0, i).join("").length,
-              }));
-    const map = [];
-    for (const { segment, index } of segments)
-        for (let i = 0; i < normalizeSearch(segment).length; i++)
-            map.push([index, index + segment.length]);
     const hits = new Set();
-    for (const word of words) {
+    let normalized = "";
+    const origin = [];
+    const chars = [...original];
+    chars.forEach((char, index) => {
+        const part = normalizeSearch(char);
+        for (let i = 0; i < part.length; i++) origin.push(index);
+        normalized += part;
+    });
+    for (const word of searchWords()) {
         let start = 0;
         while ((start = normalized.indexOf(word, start)) !== -1) {
-            for (let i = start; i < start + word.length; i++)
-                if (map[i]) for (let j = map[i][0]; j < map[i][1]; j++) hits.add(j);
+            for (let i = start; i < start + word.length; i++) hits.add(origin[i]);
             start += word.length;
         }
     }
     element.replaceChildren();
-    for (let i = 0; i < original.length;) {
+    for (let i = 0; i < chars.length;) {
         const marked = hits.has(i);
         let end = i + 1;
-        while (end < original.length && hits.has(end) === marked) end++;
-        const value = original.slice(i, end);
+        while (end < chars.length && hits.has(end) === marked) end++;
+        const value = chars.slice(i, end).join("");
         if (marked) {
             const mark = document.createElement("mark");
             mark.textContent = value;
             element.append(mark);
-        } else element.append(document.createTextNode(value));
+        } else element.append(value);
         i = end;
     }
 }
-function refreshSearchCategories() {
-    const selected = searchFilters.category.value;
-    searchFilters.category.replaceChildren(
-        new Option("Todas", ""),
-        ...categories.map((c) => new Option(c.name, c.id)),
-    );
-    searchFilters.category.value = categories.some((c) => c.id === selected) ? selected : "";
-    updateSearchControls();
-}
+
 function updateSearchControls() {
     searchClear.hidden = !searchInput.value;
     filterCount.textContent = activeFilterCount();
     filterCount.hidden = !activeFilterCount();
-    searchScope.hidden = !searchIsActive();
-    if (searchIsActive())
-        searchScope.textContent =
-            currentView === "home"
-                ? "Buscando en todos los documentos"
-                : "Buscando dentro de esta sección";
-    if (currentView === "home") {
-        documentsSectionTitle.textContent = searchIsActive()
-            ? "Resultados de búsqueda"
-            : "Documentos recientes";
-        documentsSectionDescription.textContent = searchIsActive()
-            ? "Documentos que coinciden con tu búsqueda y filtros."
-            : "Accede rápidamente a tus últimos documentos.";
-        viewAllDocuments.hidden = searchIsActive();
-    }
 }
+
+function refreshSearchCategories() {
+    const selected = searchFilters.category.value;
+    searchFilters.category.replaceChildren(
+        new Option("Todas", ""),
+        ...sharedState.categories.map((c) => new Option(c.name, c.id)),
+    );
+    searchFilters.category.value = sharedState.categories.some((c) => c.id === selected)
+        ? selected
+        : "";
+}
+
+function resetFilters() {
+    for (const [k, e] of Object.entries(searchFilters)) e.value = defaultValue(k);
+    refreshExtensionOptions();
+}
+
 function resetSearchControls() {
     searchInput.value = "";
-    for (const [k, e] of Object.entries(searchFilters))
-        e.value = k === "order" ? preferences.order : "";
-    refreshExtensionOptions();
+    resetFilters();
     filterPanel.hidden = true;
     filterToggle.setAttribute("aria-expanded", "false");
     updateSearchControls();
 }
-function refreshSearchResults() {
-    updateSearchControls();
-    closeDocumentMenus();
-    if (sharedState.searchDocumentsCache && documentsError.hidden)
-        renderDocuments(sharedState.searchDocumentsCache);
-}
-searchInput.addEventListener("input", refreshSearchResults);
-searchClear.addEventListener("click", () => {
-    searchInput.value = "";
-    refreshSearchResults();
-    searchInput.focus();
-});
-for (const [key, element] of Object.entries(searchFilters)) {
-    element.addEventListener("change", () => {
-        if (key === "type") refreshExtensionOptions();
-        refreshSearchResults();
-    });
-}
-filterToggle.addEventListener("click", () => {
-    filterPanel.hidden = !filterPanel.hidden;
-    filterToggle.setAttribute("aria-expanded", String(!filterPanel.hidden));
-});
-document.getElementById("filter-reset").addEventListener("click", () => {
-    for (const [k, e] of Object.entries(searchFilters))
-        e.value = k === "order" ? preferences.order : "";
+
+function initializeSearch(onChange) {
+    for (const format of fileFormats) searchFilters.type.add(new Option(format.label, format.id));
+    searchFilters.type.add(new Option("Otros", "other"));
     refreshExtensionOptions();
-    refreshSearchResults();
-});
-document.addEventListener("keydown", (e) => {
-    if (
-        (e.ctrlKey || e.metaKey) &&
-        e.key.toLowerCase() === "k" &&
-        currentView !== "settings" &&
-        !document.querySelector("dialog[open]")
-    ) {
+    const changed = () => {
+        updateSearchControls();
+        onChange();
+    };
+    searchInput.addEventListener("input", changed);
+    searchInput.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !searchInput.value) return;
+        event.preventDefault();
+        searchInput.value = "";
+        changed();
+    });
+    searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        changed();
+        searchInput.focus();
+    });
+    for (const [key, element] of Object.entries(searchFilters))
+        element.addEventListener("change", () => {
+            if (key === "type") refreshExtensionOptions();
+            changed();
+        });
+    filterToggle.addEventListener("click", () => {
+        filterPanel.hidden = !filterPanel.hidden;
+        filterToggle.setAttribute("aria-expanded", String(!filterPanel.hidden));
+    });
+    document.getElementById("filter-reset").addEventListener("click", () => {
+        resetFilters();
+        changed();
+    });
+    document.addEventListener("keydown", (e) => {
+        const shortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
+        if (!shortcut || sharedState.view === "settings") return;
+        if (document.querySelector("dialog[open]")) return;
         e.preventDefault();
         searchInput.focus();
-    }
-});
+    });
+}
 
 export {
+    initializeSearch,
     updateSearchControls,
     resetSearchControls,
     refreshSearchCategories,
     highlightSearchName,
     searchIsActive,
+    searchSnippet,
     applyDocumentSearch,
 };

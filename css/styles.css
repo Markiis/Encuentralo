@@ -1,25 +1,9 @@
 /* Punto de entrada. Mantener el orden de importación. */
-@import "./variables.css";
+@import "./tokens.css";
 @import "./base.css";
+@import "./controls.css";
 @import "./layout.css";
-@import "./dashboard.css";
-@import "./responsive.css";
-@import "./document-form.css";
 @import "./documents.css";
-@import "./document-preview.css";
-@import "./document-actions.css";
-@import "./delete-dialog.css";
-@import "./favorites.css";
-@import "./categories.css";
-@import "./search.css";
+@import "./dialogs.css";
 @import "./settings.css";
-@import "./themes.css";
-@import "./layout-overrides.css";
-@import "./fonts.css";
-@import "./icons.css";
-
-@import "./interactions.css";
-
-@import "./accessibility.css";
-
-@import "./recent-carousel.css";
+@import "./responsive.css";

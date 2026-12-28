@@ -1,11 +1,14 @@
 import { mountTextPreview, mountMediaPreview } from "./media-preview.js";
 import { documentFormat, formatForName } from "../utils/file-formats.js";
 import { mountPdfViewer } from "./pdf-viewer.js";
-import { previewFavoriteButton } from "./preview-controls.js";
 import { sharedState } from "../core/state.js";
-import { updateFavoriteButton, pendingFavoriteChanges } from "./favorites.js";
+import { updateFavoriteButton } from "./favorites.js";
 import { formatFileSize, formatDocumentDate } from "../utils/formatters.js";
+import { dueInfo } from "../utils/due-dates.js";
 import { createDocumentElement } from "../utils/dom.js";
+import { paintThumbnail } from "./thumbnails.js";
+import { openEditDocumentDialog } from "./document-form.js";
+import { trashDocuments, restoreDocuments, deleteForever } from "./document-actions.js";
 
 const previewDialog = document.getElementById("preview-dialog");
 const previewContent = document.getElementById("preview-content");
@@ -20,9 +23,12 @@ const previewSize = document.getElementById("preview-size");
 const previewDate = document.getElementById("preview-date");
 const previewTags = document.getElementById("preview-tags");
 const previewDescription = document.getElementById("preview-description");
+const previewDue = document.getElementById("preview-due");
+const previewFavoriteButton = document.getElementById("preview-favorite");
+const editButton = document.getElementById("preview-edit");
+const deleteButton = document.getElementById("preview-delete");
 
 const closePreviewButton = document.getElementById("close-preview");
-const cancelPreviewButton = document.getElementById("cancel-preview");
 const downloadDocument = document.getElementById("download-document");
 
 const navigation = document.getElementById("preview-navigation");
@@ -36,7 +42,7 @@ function updatePreviewNavigation() {
     position.textContent = `${previewIndex + 1} / ${previewDocuments.length}`;
     navigationButtons.forEach((button) => {
         const atEnd =
-            button.dataset.direction === "first" || button.dataset.direction === "previous"
+            button.dataset.direction === "previous"
                 ? previewIndex === 0
                 : previewIndex === previewDocuments.length - 1;
         button.setAttribute("aria-disabled", String(atEnd));
@@ -44,12 +50,7 @@ function updatePreviewNavigation() {
 }
 
 function navigatePreview(direction) {
-    const targets = {
-        first: 0,
-        previous: previewIndex - 1,
-        next: previewIndex + 1,
-        last: previewDocuments.length - 1,
-    };
+    const targets = { previous: previewIndex - 1, next: previewIndex + 1 };
     const target = targets[direction];
     if (
         !previewDialog.open ||
@@ -68,7 +69,7 @@ navigationButtons.forEach((button) => {
     button.addEventListener("click", () => navigatePreview(button.dataset.direction));
 });
 navigation.addEventListener("keydown", (event) => {
-    const directions = { ArrowLeft: "previous", ArrowRight: "next", Home: "first", End: "last" };
+    const directions = { ArrowLeft: "previous", ArrowRight: "next" };
     if (!Object.hasOwn(directions, event.key)) return;
     event.preventDefault();
     navigatePreview(directions[event.key]);
@@ -125,7 +126,17 @@ function renderDocumentPreview(documentData) {
 
     updateFavoriteButton(previewFavoriteButton, documentData.favorite === true);
 
-    previewFavoriteButton.disabled = pendingFavoriteChanges.has(documentData.id);
+    const trashed = !!documentData.deletedAt;
+    previewFavoriteButton.hidden = trashed;
+    editButton.lastChild.textContent = trashed ? "Restaurar" : "Editar";
+    deleteButton.lastChild.textContent = trashed
+        ? "Eliminar definitivamente"
+        : "Mover a la papelera";
+    const due = dueInfo(documentData.dueDate);
+    previewDue.className = due?.level || "";
+    previewDue.textContent = due
+        ? formatDocumentDate(documentData.dueDate + "T12:00:00") + " · " + due.label
+        : "Sin fecha";
 
     const file = documentData.file;
 
@@ -138,18 +149,7 @@ function renderDocumentPreview(documentData) {
 
     // CABECERA
 
-    previewIcon.className = "document-icon";
-
-    if (isPdf) {
-        previewIcon.classList.add("pdf");
-        previewIcon.textContent = "PDF";
-    } else if (isImage) {
-        previewIcon.classList.add("image");
-        previewIcon.textContent = "IMG";
-    } else {
-        previewIcon.classList.add(format.id);
-        previewIcon.textContent = format.badge;
-    }
+    paintThumbnail(previewIcon, documentData);
 
     previewName.textContent = documentData.name;
 
@@ -174,7 +174,7 @@ function renderDocumentPreview(documentData) {
 
     if (documentData.tags && documentData.tags.length > 0) {
         documentData.tags.forEach((tag) => {
-            const tagElement = createDocumentElement("span", "document-tag", "#" + tag);
+            const tagElement = createDocumentElement("span", "tag", tag);
 
             previewTags.appendChild(tagElement);
         });
@@ -277,7 +277,21 @@ function closeDocumentPreview() {
 
 closePreviewButton.addEventListener("click", closeDocumentPreview);
 
-cancelPreviewButton.addEventListener("click", closeDocumentPreview);
+editButton.addEventListener("click", () => {
+    const current = sharedState.currentPreviewDocument;
+    if (!current) return;
+    closeDocumentPreview();
+    if (current.deletedAt) restoreDocuments([current.id]);
+    else openEditDocumentDialog(current);
+});
+
+deleteButton.addEventListener("click", () => {
+    const current = sharedState.currentPreviewDocument;
+    if (!current) return;
+    closeDocumentPreview();
+    if (current.deletedAt) deleteForever([current]);
+    else trashDocuments([current]);
+});
 
 // Cerrar al pulsar fuera
 

@@ -1,3 +1,5 @@
+import { confirmDialog, toast } from "../utils/ui.js";
+
 const status = document.getElementById("pwa-status");
 const install = document.getElementById("pwa-install");
 const update = document.getElementById("pwa-update");
@@ -32,21 +34,31 @@ async function initialize() {
         const registration = await navigator.serviceWorker.register(
             new URL("../../sw.js", import.meta.url),
         );
+        let announced = false;
         const showUpdate = () => {
             update.hidden = !registration.waiting;
+            if (registration.waiting && !announced) {
+                announced = true;
+                toast("Hay una versión nueva disponible.", {
+                    label: "Actualizar",
+                    action: () => update.click(),
+                    duration: 15000,
+                });
+            }
         };
         showUpdate();
         registration.addEventListener("updatefound", () => {
             registration.installing?.addEventListener("statechange", showUpdate);
         });
-        update.addEventListener("click", () => {
-            if (
-                !registration.waiting ||
-                !window.confirm(
-                    "Guarda los cambios y termina las operaciones abiertas antes de actualizar. ¿Continuar?",
-                )
-            )
-                return;
+        update.addEventListener("click", async () => {
+            const accepted =
+                registration.waiting &&
+                (await confirmDialog({
+                    title: "¿Aplicar la actualización?",
+                    message: "Termina las operaciones abiertas antes de continuar.",
+                    confirmLabel: "Actualizar",
+                }));
+            if (!accepted || !registration.waiting) return;
             navigator.serviceWorker.addEventListener(
                 "controllerchange",
                 () => window.location.reload(),

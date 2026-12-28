@@ -1,20 +1,15 @@
-import { setIcon } from "../utils/icons.js";
+import { createIcon } from "../utils/icons.js";
 import { EncuentraloDB, DEFAULT_CATEGORIES } from "../core/database.js";
-import { categoryInput } from "./document-form.js";
+import { sharedState, settingsOperationBusy } from "../core/state.js";
+import { refreshDocuments } from "../core/document-refresh.js";
+import { closeMenu, navigateTo } from "../core/navigation.js";
+import { routeFor } from "../core/routes.js";
 import { refreshSearchCategories } from "./search.js";
-import { totalCategories, loadDocuments, emptyState, documentsError } from "./documents.js";
-import { settingsOperationBusy, preferences } from "./settings.js";
-import {
-    closeMenu,
-    currentView,
-    currentCategory,
-    navigateTo,
-    updateNavigation,
-} from "../core/navigation.js";
+import { refreshSelectionCategories } from "./selection.js";
 import { closeDocumentMenus } from "./document-actions.js";
 
 // Gestión de categorías locales
-let categories = [];
+const categoryInput = document.getElementById("document-category");
 const categoryDialog = document.getElementById("category-dialog");
 const categoryForm = document.getElementById("category-form");
 const categoryNameInput = document.getElementById("category-name");
@@ -27,22 +22,20 @@ const categoryWarning = document.getElementById("category-delete-warning");
 let editingCategoryId = null;
 let categoryBusy = false;
 let confirmingCategoryDelete = false;
-function categoryName(id) {
-    return categories.find((c) => c.id === id)?.name || "Otros";
-}
 async function refreshCategories() {
-    categories = await EncuentraloDB.getCategories();
+    const categories = await EncuentraloDB.getCategories();
     const order = DEFAULT_CATEGORIES.map((c) => c.id);
     const rank = (c) => (c.id === "otros" ? 100 : order.includes(c.id) ? order.indexOf(c.id) : 10);
     categories.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "es"));
+    sharedState.categories = categories;
     const nav = document.getElementById("categories-navigation");
     nav.replaceChildren();
-    categoryInput.replaceChildren(new Option("Selecciona una categoría", ""));
+    categoryInput.replaceChildren();
     for (const c of categories) {
         const row = document.createElement("div");
         row.className = "category-row";
         const link = document.createElement("a");
-        link.href = "#";
+        link.href = routeFor("category", c.id);
         link.className = "nav-item";
         link.dataset.view = "category";
         link.dataset.category = c.id;
@@ -50,12 +43,16 @@ async function refreshCategories() {
         dot.className = "category-dot";
         dot.style.backgroundColor = c.color;
         const label = document.createElement("span");
+        label.className = "nav-label";
         label.textContent = c.name;
-        link.append(dot, label);
+        const count = document.createElement("span");
+        count.className = "nav-count";
+        count.dataset.count = "cat:" + c.id;
+        link.append(dot, label, count);
         const edit = document.createElement("button");
         edit.type = "button";
-        edit.className = "category-edit";
-        setIcon(edit, "more");
+        edit.className = "icon-button small category-edit";
+        edit.append(createIcon("more"));
         edit.title = "Editar " + c.name;
         edit.setAttribute("aria-label", edit.title);
         edit.addEventListener("click", () => openCategoryDialog(c));
@@ -64,7 +61,7 @@ async function refreshCategories() {
         categoryInput.add(new Option(c.name, c.id));
     }
     refreshSearchCategories();
-    totalCategories.textContent = categories.length;
+    refreshSelectionCategories();
 }
 function openCategoryDialog(c = null) {
     if (categoryBusy || settingsOperationBusy()) return;
@@ -102,12 +99,9 @@ async function commitCategory(remove = false) {
         committed = true;
         await refreshCategories();
         categoryDialog.close();
-        if (remove && currentView === "category" && currentCategory === editingCategoryId)
-            await navigateTo("category", "otros");
-        else {
-            updateNavigation();
-            await loadDocuments();
-        }
+        const current = sharedState.view === "category" && sharedState.category;
+        if (remove && current === editingCategoryId) navigateTo("category", "otros");
+        else await refreshDocuments();
     } catch (error) {
         console.error(error);
         categoryMessage.textContent = committed
@@ -144,14 +138,7 @@ document
     .getElementById("add-category-button")
     .addEventListener("click", () => openCategoryDialog());
 async function initializeCategories() {
-    try {
-        await refreshCategories();
-        await navigateTo(preferences.view);
-    } catch (error) {
-        console.error(error);
-        emptyState.hidden = true;
-        documentsError.hidden = false;
-    }
+    await refreshCategories();
 }
 
-export { initializeCategories, categoryName, refreshCategories, categories };
+export { initializeCategories, refreshCategories };

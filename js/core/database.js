@@ -194,8 +194,7 @@ async function editDocuments(ids, change) {
 // Cambios parciales (índice de contenido): no pisan una edición posterior.
 async function patchDocument(id, changes, expectedUpdatedAt) {
     const changed = await editDocuments([id], (record) => {
-        if (expectedUpdatedAt !== undefined && record.updatedAt !== expectedUpdatedAt)
-            return false;
+        if (expectedUpdatedAt !== undefined && record.updatedAt !== expectedUpdatedAt) return false;
         Object.assign(record, changes);
     });
     return changed === 1;

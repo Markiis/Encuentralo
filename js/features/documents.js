@@ -1,481 +1,303 @@
-import { documentFormat } from "../utils/file-formats.js";
-import { renderRecentCarousel } from "./recent-carousel.js";
+import { createDocumentElement as element } from "../utils/dom.js";
 import { setIcon } from "../utils/icons.js";
-import { createDocumentElement } from "../utils/dom.js";
-import { formatFileSize, formatDocumentDate } from "../utils/formatters.js";
+import { formatFileSize } from "../utils/formatters.js";
+import { dueInfo, buildCalendar } from "../utils/due-dates.js";
+import { confirmDialog, download, toast } from "../utils/ui.js";
+import { sharedState, categoryName } from "../core/state.js";
+import { EncuentraloDB } from "../core/database.js";
+import { navigateTo } from "../core/navigation.js";
+import { createDocumentItem } from "./document-item.js";
+import { openDocumentPreview } from "./document-preview.js";
+import { closeDocumentMenus } from "./document-actions.js";
 import {
-    highlightSearchName,
-    searchIsActive,
+    initializeSearch,
     applyDocumentSearch,
+    searchIsActive,
+    resetSearchControls,
     updateSearchControls,
 } from "./search.js";
-import { openDocumentPreview } from "./document-preview.js";
-import { closeDocumentMenus, downloadOriginalDocument } from "./document-actions.js";
-import { openEditDocumentDialog } from "./document-form.js";
-import { changeDocumentFavorite, updateFavoriteButton } from "./favorites.js";
-import { openDeleteDialog } from "./document-delete.js";
-import {
-    currentView,
-    HOME_DOCUMENT_LIMIT,
-    RECENT_DOCUMENT_DAYS,
-    currentCategory,
-} from "../core/navigation.js";
-import { categoryName } from "./categories.js";
-import { EncuentraloDB } from "../core/database.js";
-import { sharedState } from "../core/state.js";
-
-// ==========================
-// VISUALIZACIÓN DE DOCUMENTOS
-// ==========================
-
-const documentsList = document.getElementById("documents-list");
-const emptyState = document.getElementById("empty-state");
-const documentsError = document.getElementById("documents-error");
-
-const totalDocuments = document.getElementById("total-documents");
-const totalCategories = document.getElementById("total-categories");
-const totalFavorites = document.getElementById("total-favorites");
-const visibleDocumentsCount = document.getElementById("visible-documents-count");
-const emptyStateIcon = document.getElementById("empty-state-icon");
-const emptyStateTitle = document.getElementById("empty-state-title");
-const emptyStateDescription = document.getElementById("empty-state-description");
-
-// Formatear tamaño del archivo
-
-// Crear documento visual
-function createDocumentItem(documentData, previewDocuments) {
-    const item = createDocumentElement("article", "document-item");
-
-    item.dataset.id = documentData.id;
-
-    // Icono del archivo
-    const format = documentFormat(documentData);
-    const icon = createDocumentElement("div", "document-icon " + format.id, format.badge);
-
-    // Información del documento
-    const info = createDocumentElement("div", "document-info");
-
-    const name = createDocumentElement("h3", "document-name", documentData.name);
-
-    name.title = documentData.name;
-
-    // Categoría y tamaño
-    const meta = createDocumentElement("div", "document-meta");
-
-    const category = createDocumentElement("span", "document-category", documentData.category);
-
-    const size = createDocumentElement(
-        "span",
-        "document-size",
-        formatFileSize(documentData.fileSize),
-    );
-
-    meta.append(category, size);
-    info.append(name, meta);
-
-    // Etiquetas
-    if (documentData.tags && documentData.tags.length > 0) {
-        const tags = createDocumentElement("div", "document-tags");
-
-        documentData.tags.forEach((tag) => {
-            const tagElement = createDocumentElement("span", "document-tag", "#" + tag);
-
-            tags.appendChild(tagElement);
-        });
-
-        info.appendChild(tags);
-    }
-
-    // Fecha de incorporación
-    const date = createDocumentElement(
-        "span",
-        "document-date",
-        formatDocumentDate(documentData.createdAt),
-    );
-
-    // Zona principal del documento
-
-    const mainButton = createDocumentElement("button", "document-main");
-
-    mainButton.type = "button";
-
-    mainButton.setAttribute("aria-label", "Abrir documento: " + documentData.name);
-
-    // Utilizar elementos compatibles con un botón
-    const buttonIcon = document.createElement("span");
-    buttonIcon.className = icon.className;
-    buttonIcon.textContent = icon.textContent;
-
-    const buttonInfo = document.createElement("span");
-    buttonInfo.className = info.className;
-
-    const buttonName = document.createElement("span");
-    buttonName.className = name.className;
-    buttonName.style.display = "block";
-    highlightSearchName(buttonName, documentData.name);
-
-    const buttonMeta = document.createElement("span");
-    buttonMeta.className = meta.className;
-    buttonMeta.append(category, size);
-
-    buttonInfo.append(buttonName, buttonMeta);
-
-    if (documentData.tags && documentData.tags.length > 0) {
-        const buttonTags = createDocumentElement("span", "document-tags");
-
-        documentData.tags.forEach((tag) => {
-            buttonTags.appendChild(createDocumentElement("span", "document-tag", "#" + tag));
-        });
-
-        buttonInfo.appendChild(buttonTags);
-    }
-
-    mainButton.append(buttonIcon, buttonInfo, date);
-
-    mainButton.addEventListener("click", () => {
-        openDocumentPreview(documentData, previewDocuments);
-    });
-
-    // Menú de acciones
-
-    const actions = createDocumentElement("div", "document-actions");
-
-    const actionsToggle = createDocumentElement("button", "document-actions-toggle");
-    setIcon(actionsToggle, "more");
-
-    actionsToggle.type = "button";
-
-    actionsToggle.setAttribute("aria-label", "Acciones de " + documentData.name);
-
-    actionsToggle.setAttribute("aria-expanded", "false");
-
-    const actionsMenu = createDocumentElement("div", "document-actions-menu");
-
-    actionsMenu.id = "document-actions-" + documentData.id;
-
-    actionsToggle.setAttribute("aria-controls", actionsMenu.id);
-
-    actionsMenu.hidden = true;
-
-    // Ver documento
-
-    const viewAction = createDocumentElement("button", "document-action", "Ver documento");
-
-    viewAction.type = "button";
-
-    viewAction.addEventListener("click", () => {
-        closeDocumentMenus();
-
-        openDocumentPreview(documentData, previewDocuments);
-    });
-
-    // Editar documento
-
-    const editAction = createDocumentElement("button", "document-action", "Editar documento");
-
-    editAction.type = "button";
-
-    editAction.addEventListener("click", () => {
-        closeDocumentMenus();
-
-        openEditDocumentDialog(documentData);
-    });
-
-    // Descargar documento
-
-    const downloadAction = createDocumentElement("button", "document-action", "Descargar archivo");
-
-    downloadAction.type = "button";
-
-    downloadAction.addEventListener("click", () => {
-        closeDocumentMenus();
-
-        downloadOriginalDocument(documentData);
-    });
-
-    // Añadir o quitar de favoritos
-
-    const favoriteAction = createDocumentElement(
-        "button",
-        "document-action",
-        documentData.favorite === true ? "Quitar de favoritos" : "Añadir a favoritos",
-    );
-
-    favoriteAction.type = "button";
-
-    favoriteAction.dataset.favoriteActionId = documentData.id;
-
-    favoriteAction.addEventListener("click", async () => {
-        closeDocumentMenus();
-
-        await changeDocumentFavorite(documentData);
-    });
-
-    // Eliminar documento
-
-    const deleteAction = createDocumentElement(
-        "button",
-        "document-action delete-action",
-        "Eliminar documento",
-    );
-
-    deleteAction.type = "button";
-
-    deleteAction.addEventListener("click", () => {
-        closeDocumentMenus();
-
-        openDeleteDialog(documentData);
-    });
-
-    // Abrir y cerrar menú
-
-    actionsToggle.addEventListener("click", () => {
-        const wasOpen = !actionsMenu.hidden;
-
-        closeDocumentMenus();
-
-        if (!wasOpen) {
-            actionsMenu.hidden = false;
-
-            actionsToggle.setAttribute("aria-expanded", "true");
-        }
-    });
-
-    actionsMenu.append(viewAction, editAction, favoriteAction, downloadAction, deleteAction);
-
-    actions.append(actionsToggle, actionsMenu);
-
-    // Botón de favorito
-
-    const favoriteButton = createDocumentElement("button", "favorite-button");
-
-    favoriteButton.type = "button";
-
-    favoriteButton.dataset.favoriteId = documentData.id;
-
-    updateFavoriteButton(favoriteButton, documentData.favorite === true);
-
-    favoriteButton.addEventListener("click", async () => {
-        closeDocumentMenus();
-
-        await changeDocumentFavorite(documentData);
-    });
-
-    // Agrupar acciones del documento
-
-    const controls = createDocumentElement("div", "document-controls");
-
-    controls.append(favoriteButton, actions);
-
-    item.append(mainButton, controls);
-
-    return item;
-}
-
-// Actualizar estadísticas
-function updateStatistics(documents) {
-    totalDocuments.textContent = documents.length;
-
-    const categorySelect = document.getElementById("document-category");
-
-    totalCategories.textContent = Array.from(categorySelect.options).filter(
-        (option) => option.value !== "",
-    ).length;
-
-    totalFavorites.textContent = documents.filter(
-        (documentData) => documentData.favorite === true,
-    ).length;
-}
-
-// ==========================
-// FILTRADO POR SECCIÓN
-// ==========================
-
-function getVisibleDocuments(documents) {
-    const sortedDocuments = [...documents].sort((a, b) => {
-        return new Date(b.createdAt) - new Date(a.createdAt);
-    });
-
-    switch (currentView) {
-        case "home":
-            return searchIsActive()
-                ? sortedDocuments
-                : sortedDocuments.slice(0, HOME_DOCUMENT_LIMIT);
-
-        case "all":
-            return sortedDocuments;
-
+import { initializeSelection, updateSelection, setSelecting } from "./selection.js";
+import { releaseThumbnails, paintThumbnail } from "./thumbnails.js";
+import { scheduleIndexing } from "./indexer.js";
+import { updateBackupReminder, refreshSettingsStorage } from "./settings.js";
+
+const $ = (id) => document.getElementById(id);
+const list = $("documents-list");
+const emptyState = $("empty-state");
+const HOME_LIMIT = 8;
+const RECENT_DAYS = 30;
+
+const views = {
+    home: ["Inicio", "Añadidos recientemente"],
+    all: ["Documentos", "Todos los documentos"],
+    due: ["Vencimientos", "Con fecha de vencimiento"],
+    favorites: ["Favoritos", "Documentos destacados"],
+    recent: ["Recientes", "Añadidos en los últimos 30 días"],
+    trash: ["Papelera", "Eliminados"],
+    category: ["", "En esta categoría"],
+};
+const emptyMessages = {
+    home: [
+        "files",
+        "Aún no tienes documentos",
+        "Arrastra aquí tus facturas, contratos o garantías.",
+    ],
+    all: [
+        "files",
+        "Aún no tienes documentos",
+        "Arrastra aquí tus facturas, contratos o garantías.",
+    ],
+    due: [
+        "calendar",
+        "Sin vencimientos",
+        "Añade una fecha de vencimiento al guardar o editar un documento.",
+    ],
+    favorites: ["star", "Aún no tienes favoritos", "Pulsa la estrella de cualquier documento."],
+    recent: ["clock", "Nada reciente", "No has añadido documentos en los últimos 30 días."],
+    trash: ["trash", "La papelera está vacía", "Lo que elimines se guarda aquí durante 30 días."],
+    category: ["files", "Categoría vacía", "Añade documentos o muévelos a esta categoría."],
+    search: ["search", "Sin resultados", "Prueba otras palabras o cambia los filtros."],
+};
+
+const byCreated = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+const liveDocuments = () => sharedState.documents.filter((d) => !d.deletedAt).sort(byCreated);
+const withDue = (docs) =>
+    docs.filter((d) => dueInfo(d.dueDate)).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+function viewDocuments(live) {
+    switch (sharedState.view) {
+        case "due":
+            return withDue(live);
         case "favorites":
-            return sortedDocuments.filter((documentData) => {
-                return documentData.favorite === true;
-            });
-
+            return live.filter((d) => d.favorite === true);
         case "recent": {
-            const now = Date.now();
-
-            const limit = now - RECENT_DOCUMENT_DAYS * 24 * 60 * 60 * 1000;
-
-            return sortedDocuments.filter((documentData) => {
-                const date = new Date(documentData.createdAt).getTime();
-
-                return date >= limit && date <= now;
-            });
+            const limit = Date.now() - RECENT_DAYS * 86400000;
+            return live.filter((d) => Date.parse(d.createdAt) >= limit);
         }
-
+        case "trash":
+            return sharedState.documents
+                .filter((d) => d.deletedAt)
+                .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
         case "category":
-            return sortedDocuments.filter((documentData) => {
-                return documentData.categoryId === currentCategory;
-            });
-
+            return live.filter((d) => d.categoryId === sharedState.category);
         default:
-            return sortedDocuments;
+            return live;
     }
 }
 
-// Personalizar el mensaje cuando no hay documentos
+function updateCounts(live) {
+    const counts = {
+        all: live.length,
+        due: withDue(live).filter((d) => dueInfo(d.dueDate).level !== "later").length,
+        favorites: live.filter((d) => d.favorite).length,
+        trash: sharedState.documents.length - live.length,
+    };
+    for (const c of sharedState.categories)
+        counts["cat:" + c.id] = live.filter((d) => d.categoryId === c.id).length;
+    for (const badge of document.querySelectorAll("[data-count]"))
+        badge.textContent = counts[badge.dataset.count] || "";
+    const size = sharedState.documents.reduce((n, d) => n + (d.file?.size || 0), 0);
+    $("sidebar-storage").textContent = sharedState.documents.length
+        ? `${formatFileSize(size)} guardados solo en este dispositivo`
+        : "Guardado solo en este dispositivo";
+}
 
-function updateEmptyState() {
-    const emptyButton = document.getElementById("add-first-document-button");
-
-    emptyButton.hidden = false;
-
-    emptyButton.textContent = "Añadir documento";
-
-    setIcon(emptyStateIcon, "files");
-
-    if (searchIsActive()) {
-        setIcon(emptyStateIcon, "search");
-        emptyStateTitle.textContent = "No se encontraron documentos";
-        emptyStateDescription.textContent = "Prueba otras palabras o cambia los filtros.";
-        emptyButton.hidden = true;
-        return;
-    }
-
-    switch (currentView) {
-        case "favorites":
-            setIcon(emptyStateIcon, "star");
-
-            emptyStateTitle.textContent = "Aún no tienes favoritos";
-
-            emptyStateDescription.textContent =
-                "Pulsa la estrella de cualquier documento para añadirlo a tus favoritos.";
-
-            emptyButton.hidden = true;
-
-            break;
-
-        case "recent":
-            setIcon(emptyStateIcon, "clock");
-
-            emptyStateTitle.textContent = "No tienes documentos recientes";
-
-            emptyStateDescription.textContent =
-                "No has añadido documentos durante los últimos 30 días.";
-
-            break;
-
-        case "category":
-            emptyStateTitle.textContent = "Esta categoría está vacía";
-
-            emptyStateDescription.textContent =
-                "Añade documentos a la categoría " + categoryName(currentCategory) + ".";
-
-            break;
-
-        default:
-            emptyStateTitle.textContent = "Aún no tienes documentos";
-
-            emptyStateDescription.textContent =
-                "Empieza añadiendo tu primera factura, contrato o documento importante.";
-
-            emptyButton.textContent = "Añadir mi primer documento";
-
-            break;
+function updateActiveLinks() {
+    for (const link of document.querySelectorAll("a[data-view]")) {
+        const active =
+            link.dataset.view === sharedState.view &&
+            (sharedState.view !== "category" || link.dataset.category === sharedState.category);
+        link.classList.toggle("active", active);
+        if (active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
     }
 }
 
-// Mostrar documentos de la sección actual
-
-function renderDocuments(documents) {
-    const selectedId = documentsList.querySelector(".recent-carousel")?.dataset.selectedId;
-    documentsList.replaceChildren();
-
-    const visibleDocuments = applyDocumentSearch(getVisibleDocuments(documents));
-
-    const count = visibleDocuments.length;
-
-    visibleDocumentsCount.textContent = count + (count === 1 ? " documento" : " documentos");
-
-    visibleDocumentsCount.hidden =
-        (currentView === "home" && !searchIsActive()) || (count === 0 && !searchIsActive());
-
-    if (count === 0) {
-        updateEmptyState();
-
-        emptyState.hidden = false;
-
-        documentsList.hidden = true;
-
-        return;
-    }
-
-    emptyState.hidden = true;
-
-    documentsList.hidden = false;
-
-    if (currentView === "home" && !searchIsActive()) {
-        renderRecentCarousel(
-            documentsList,
-            visibleDocuments,
-            (entry) => createDocumentItem(entry, visibleDocuments),
-            closeDocumentMenus,
-            selectedId,
-        );
-        return;
-    }
-
-    visibleDocuments.forEach((documentData) => {
-        const item = createDocumentItem(documentData, visibleDocuments);
-
-        documentsList.appendChild(item);
-    });
+function renderDueStrip(live, show) {
+    const upcoming = show ? withDue(live).filter((d) => dueInfo(d.dueDate).level !== "later") : [];
+    $("due-strip").hidden = !upcoming.length;
+    $("due-cards").replaceChildren(
+        ...upcoming.slice(0, 4).map((d) => {
+            const due = dueInfo(d.dueDate);
+            const card = element("button", "due-card " + due.level);
+            card.type = "button";
+            const thumb = element("span", "doc-thumb");
+            paintThumbnail(thumb, d);
+            thumb.dataset.thumb = d.id;
+            const text = element("span", "due-card-text");
+            text.append(
+                element("span", "due-card-name", d.name),
+                element("span", "due-card-label", due.label),
+            );
+            card.append(thumb, text);
+            card.addEventListener("click", () => openDocumentPreview(d, upcoming));
+            return card;
+        }),
+    );
 }
-// Cargar documentos desde IndexedDB
 
-let latestDocumentsRequest = 0;
+const groupTitles = { overdue: "Vencidos", soon: "Próximos 30 días", later: "Más adelante" };
+
+function renderList(documents, grouped) {
+    const items = [];
+    let group = null;
+    for (const d of documents) {
+        const level = grouped && dueInfo(d.dueDate).level;
+        if (level && level !== group) {
+            group = level;
+            items.push(element("h3", "group-title", groupTitles[level]));
+        }
+        items.push(createDocumentItem(d, documents));
+    }
+    list.replaceChildren(...items);
+}
+
+function renderEmpty(key) {
+    const [icon, title, description] = emptyMessages[key];
+    setIcon($("empty-state-icon"), icon);
+    $("empty-state-title").textContent = title;
+    $("empty-state-description").textContent = description;
+    $("add-first-document-button").hidden = key === "search" || key === "trash";
+}
+
+function render() {
+    const { view } = sharedState;
+    updateActiveLinks();
+    const live = liveDocuments();
+    updateCounts(live);
+    updateBackupReminder();
+    const settings = view === "settings";
+    $("documents-dashboard").hidden = settings;
+    $("settings-page").hidden = !settings;
+    if (settings) {
+        setSelecting(false);
+        return;
+    }
+
+    const searching = searchIsActive();
+    const home = view === "home";
+    let [title, sectionTitle] = views[view];
+    if (view === "category") title = categoryName(sharedState.category);
+    $("page-title").textContent = title;
+    $("documents-section-title").textContent = searching ? "Resultados" : sectionTitle;
+    $("page-description").textContent =
+        view === "trash"
+            ? "Se eliminan definitivamente a los 30 días."
+            : live.length === 1
+              ? "1 documento guardado en este dispositivo."
+              : `${live.length} documentos guardados en este dispositivo.`;
+
+    const source = viewDocuments(live);
+    const keepOrder = (home && !searching) || view === "due" || view === "trash";
+    let documents = applyDocumentSearch(source, { keepOrder });
+    if (home && !searching) documents = documents.slice(0, HOME_LIMIT);
+
+    $("view-all-documents").hidden = !home || searching || live.length <= HOME_LIMIT;
+    $("export-calendar").hidden = view !== "due" || !source.length;
+    $("empty-trash").hidden = view !== "trash" || !source.length;
+    $("visible-documents-count").textContent =
+        home && !searching ? "" : documents.length === 1 ? "1" : String(documents.length);
+    renderDueStrip(live, home && !searching);
+
+    emptyState.hidden = documents.length > 0;
+    list.hidden = !documents.length;
+    $("select-toggle").hidden = !documents.length;
+    if (!documents.length) renderEmpty(searching ? "search" : view);
+    renderList(documents, view === "due");
+    updateSelection();
+}
+
+let latestRequest = 0;
 
 async function loadDocuments() {
-    const requestId = ++latestDocumentsRequest;
-
+    const request = ++latestRequest;
     try {
-        documentsError.hidden = true;
-
         const documents = await EncuentraloDB.getAll();
-
-        if (requestId !== latestDocumentsRequest) {
-            return;
-        }
-
-        sharedState.searchDocumentsCache = documents;
-        updateSearchControls();
-        updateStatistics(documents);
-
-        renderDocuments(documents);
+        if (request !== latestRequest) return;
+        $("documents-error").hidden = true;
+        sharedState.documents = documents;
+        releaseThumbnails(documents);
+        render();
+        scheduleIndexing();
     } catch (error) {
-        if (requestId !== latestDocumentsRequest) {
-            return;
-        }
-
+        if (request !== latestRequest) return;
         console.error("Error al cargar documentos:", error);
-
+        list.hidden = true;
         emptyState.hidden = true;
-
-        documentsList.hidden = true;
-
-        visibleDocumentsCount.hidden = true;
-
-        documentsError.hidden = false;
+        $("documents-error").hidden = false;
     }
 }
 
-export { loadDocuments, totalCategories, emptyState, documentsError, renderDocuments };
+// Cambio de sección: se descartan búsqueda y selección.
+async function showRoute() {
+    resetSearchControls();
+    sharedState.selecting = false;
+    sharedState.selected.clear();
+    closeDocumentMenus();
+    updateSearchControls();
+    await loadDocuments();
+    if (sharedState.view === "settings") await refreshSettingsStorage();
+}
+
+function setLayout(layout) {
+    list.classList.toggle("is-grid", layout === "grid");
+    for (const button of document.querySelectorAll("[data-layout]"))
+        button.setAttribute("aria-pressed", String(button.dataset.layout === layout));
+    try {
+        localStorage.setItem("encuentralo-layout", layout);
+    } catch (error) {
+        console.warn("No se pudo recordar la presentación.", error);
+    }
+}
+
+async function emptyTrash() {
+    const trashed = sharedState.documents.filter((d) => d.deletedAt);
+    const accepted = await confirmDialog({
+        title: "¿Vaciar la papelera?",
+        message: `Se eliminarán definitivamente ${trashed.length === 1 ? "1 documento" : trashed.length + " documentos"}.`,
+        confirmLabel: "Vaciar",
+        danger: true,
+    });
+    if (!accepted) return;
+    try {
+        await EncuentraloDB.removeMany(trashed.map((d) => d.id));
+        await loadDocuments();
+    } catch (error) {
+        console.error(error);
+        toast("No se pudo vaciar la papelera.");
+    }
+}
+
+function initializeDocuments() {
+    initializeSearch(() => {
+        closeDocumentMenus();
+        render();
+    });
+    initializeSelection();
+    for (const button of document.querySelectorAll("[data-layout]"))
+        button.addEventListener("click", () => setLayout(button.dataset.layout));
+    let layout = "list";
+    try {
+        layout = localStorage.getItem("encuentralo-layout") === "grid" ? "grid" : "list";
+    } catch (error) {
+        console.warn("No se pudo leer la presentación.", error);
+    }
+    setLayout(layout);
+    $("empty-trash").addEventListener("click", emptyTrash);
+    $("export-calendar").addEventListener("click", () => {
+        const calendar = buildCalendar(liveDocuments());
+        download(new Blob([calendar], { type: "text/calendar" }), "encuentralo-vencimientos.ics");
+        toast("Calendario descargado. Ábrelo para importar los avisos.");
+    });
+    $("reminder-backup").addEventListener("click", () => {
+        navigateTo("settings");
+        document.querySelector('[data-settings-tab="security"]').click();
+        $("backup-export").click();
+    });
+    $("reminder-dismiss").addEventListener("click", () => {
+        sharedState.reminderDismissed = true;
+        updateBackupReminder();
+    });
+}
+
+export { initializeDocuments, loadDocuments, showRoute, render };

@@ -55,6 +55,24 @@ export async function exportZip(data, progress) {
     return result;
 }
 
+// ZIP corriente con los archivos originales, para descargar una selección.
+export async function zipFiles(documents) {
+    if (documents.reduce((sum, d) => sum + d.file.size, 0) > zipLimit)
+        throw new Error("La selección supera 512 MiB.");
+    const z = await library();
+    const writer = new z.ZipWriter(new z.BlobWriter("application/zip"), { useWebWorkers: false });
+    const used = new Set();
+    for (const { fileName, file } of documents) {
+        const dot = fileName.lastIndexOf(".");
+        let name = fileName;
+        for (let n = 2; used.has(name.toLowerCase()); n++)
+            name = `${fileName.slice(0, dot)} (${n})${fileName.slice(dot)}`;
+        used.add(name.toLowerCase());
+        await writer.add(name, new z.BlobReader(file), { level: 0 });
+    }
+    return writer.close();
+}
+
 export async function readZip(file, validate, progress) {
     if (file.size > zipLimit) throw new Error("La copia ZIP supera 512 MiB.");
     const z = await library();

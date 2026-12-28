@@ -36,7 +36,10 @@ export function dueInfo(dueDate, now = new Date()) {
     return { days, level, label };
 }
 
-const escapeText = (value) => String(value).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+const escapeText = (value) =>
+    String(value)
+        .replace(/[\\;,]/g, "\\$&")
+        .replace(/\r?\n/g, "\\n");
 
 // RFC 5545: ninguna línea supera 75 octetos.
 function fold(line) {
@@ -79,13 +82,7 @@ export function buildCalendar(documents, now = new Date()) {
             ];
         });
     return (
-        [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//Encuentralo//ES",
-            ...events,
-            "END:VCALENDAR",
-        ]
+        ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Encuentralo//ES", ...events, "END:VCALENDAR"]
             .map(fold)
             .join("\r\n") + "\r\n"
     );

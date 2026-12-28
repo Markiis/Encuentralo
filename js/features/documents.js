@@ -5,7 +5,6 @@ import { dueInfo, buildCalendar } from "../utils/due-dates.js";
 import { confirmDialog, download, toast } from "../utils/ui.js";
 import { sharedState, categoryName } from "../core/state.js";
 import { EncuentraloDB } from "../core/database.js";
-import { navigateTo } from "../core/navigation.js";
 import { createDocumentItem } from "./document-item.js";
 import { openDocumentPreview } from "./document-preview.js";
 import { closeDocumentMenus } from "./document-actions.js";
@@ -290,8 +289,6 @@ function initializeDocuments() {
         toast("Calendario descargado. Ábrelo para importar los avisos.");
     });
     $("reminder-backup").addEventListener("click", () => {
-        navigateTo("settings");
-        document.querySelector('[data-settings-tab="security"]').click();
         $("backup-export").click();
     });
     $("reminder-dismiss").addEventListener("click", () => {

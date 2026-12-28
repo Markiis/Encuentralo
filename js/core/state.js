@@ -10,6 +10,7 @@ const sharedState = {
     backupBusy: false,
     deletingAll: false,
     refreshBackupLast: null,
+    reminderDismissed: false,
 };
 
 const settingsOperationBusy = () => sharedState.deletingAll || sharedState.backupBusy === true;

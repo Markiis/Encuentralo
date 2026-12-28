@@ -126,7 +126,6 @@ async function persistDocument(data, editing, fileReplaced = false) {
             }
             const write = (previous) => {
                 const record = { ...data, category: c.name, categoryId: c.id };
-                delete record.fileReplaced;
                 if (editing) {
                     record.favorite = previous.favorite;
                     for (const key of [...INDEX_FIELDS, "deletedAt"]) {

@@ -1,13 +1,13 @@
+const units = ["B", "KB", "MB", "GB", "TB"];
+
 function formatFileSize(bytes) {
-    if (bytes < 1024) {
-        return bytes + " B";
+    let value = bytes,
+        unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+        value /= 1024;
+        unit++;
     }
-
-    if (bytes < 1024 * 1024) {
-        return (bytes / 1024).toFixed(1) + " KB";
-    }
-
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    return value.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " " + units[unit];
 }
 
 // Formatear fecha
@@ -18,7 +18,5 @@ function formatDocumentDate(date) {
         year: "numeric",
     });
 }
-
-// Crear elemento HTML
 
 export { formatFileSize, formatDocumentDate };

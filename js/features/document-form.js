@@ -65,7 +65,7 @@ function renderFiles() {
 
 function setFiles(selected) {
     if (saving || !selected.length) return;
-    files = editingDocument ? selected.slice(0, 1) : selected;
+    files = editingDocument ? selected.slice(0, 1) : [...files, ...selected];
     if (files.length === 1 && !nameInput.value.trim()) nameInput.value = baseName(files[0].name);
     formMessage.textContent = "";
     renderFiles();

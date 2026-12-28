@@ -4,7 +4,7 @@ import { exportZip, readZip, fingerprint } from "../utils/backup-zip.js";
 import { backupLimits, validateBackup } from "../utils/backup-validation.js";
 import { sharedState, settingsOperationBusy } from "../core/state.js";
 import { refreshDocuments } from "../core/document-refresh.js";
-import { confirmDialog } from "../utils/ui.js";
+import { confirmDialog, toast } from "../utils/ui.js";
 import { EncuentraloDB } from "../core/database.js";
 import { updateBackupReminder, refreshSettingsStorage } from "./settings.js";
 import { refreshCategories } from "./categories.js";
@@ -157,6 +157,8 @@ import { refreshCategories } from "./categories.js";
                 resetVisibility(confirmation);
             }
             lock(false);
+            // La copia también se lanza desde el aviso de inicio, donde este texto no se ve.
+            if (sharedState.view !== "settings") toast(exportStatus.textContent);
         }
     }
     exp.onclick = () => download(false);

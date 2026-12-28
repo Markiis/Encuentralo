@@ -101,7 +101,13 @@ export function createDocumentItem(documentData, previewDocuments) {
 
     const main = element("button", "document-main");
     main.type = "button";
-    main.setAttribute("aria-label", "Abrir documento: " + documentData.name);
+    const status = statusChip(documentData);
+    main.setAttribute(
+        "aria-label",
+        ["Abrir documento: " + documentData.name, documentData.category, status.textContent]
+            .filter(Boolean)
+            .join(", "),
+    );
     const thumb = element("span", "doc-thumb");
     paintThumbnail(thumb, documentData);
     thumb.dataset.thumb = documentData.id;
@@ -121,7 +127,7 @@ export function createDocumentItem(documentData, previewDocuments) {
         thumb,
         info,
         categoryChip(documentData),
-        statusChip(documentData),
+        status,
         element("span", "document-size", formatFileSize(documentData.fileSize)),
         element("span", "document-date", formatDocumentDate(documentData.createdAt)),
     );

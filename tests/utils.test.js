@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildCalendar, dueInfo, isValidDueDate } from "../js/utils/due-dates.js";
 import { parseRoute, routeFor } from "../js/core/routes.js";
+import { formatFileSize } from "../js/utils/formatters.js";
 import { contentSnippet, normalizeSearch } from "../js/utils/text-search.js";
 
 const now = new Date(2026, 11, 28, 23, 30);
@@ -57,4 +58,10 @@ test("la búsqueda ignora acentos y devuelve el fragmento original", () => {
     assert.ok(snippet.startsWith("…") && snippet.endsWith("…"));
     assert.equal(contentSnippet(text, ["ausente"]), "");
     assert.equal(contentSnippet(undefined, ["a"]), "");
+});
+
+test("los tamaños usan la unidad adecuada y coma decimal", () => {
+    assert.equal(formatFileSize(0), "0 B");
+    assert.equal(formatFileSize(1536), "1,5 KB");
+    assert.equal(formatFileSize(94473 * 1024 * 1024), "92,3 GB");
 });

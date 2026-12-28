@@ -48,7 +48,7 @@ function navigateTo(view, category = null) {
 function initializeNavigation(handler) {
     onRoute = handler;
     for (const link of document.querySelectorAll("a[data-view]"))
-        link.href = routeFor(link.dataset.view);
+        link.href = routeFor(link.dataset.view, link.dataset.category);
     menuToggle.addEventListener("click", () =>
         setMenu(!document.body.classList.contains("sidebar-open")),
     );

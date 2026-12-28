@@ -37,7 +37,8 @@ async function initialize() {
         let announced = false;
         const showUpdate = () => {
             update.hidden = !registration.waiting;
-            if (registration.waiting && !announced) {
+            // En la primera instalación no hay controlador: no es una actualización.
+            if (registration.waiting && navigator.serviceWorker.controller && !announced) {
                 announced = true;
                 toast("Hay una versión nueva disponible.", {
                     label: "Actualizar",
